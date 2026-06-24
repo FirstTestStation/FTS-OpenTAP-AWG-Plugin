@@ -1,0 +1,41 @@
+# Ignore Visual Studio temporary files, build results, and
+# user-specific files
+.vs/
+FTS_OperatorGUI/obj
+FTS_OperatorGUI/bin
+*.json
+
+# Standard Visual Studio and C# Build/Temp Exclusions
+
+# Build Results
+[Bb]in/
+[Oo]bj/
+
+# WPF/XAML Temporary Files
+*_wpftmp.csproj
+*.wpftmp
+*.tmp
+*.vspscc
+*.vssscc
+*.tmp_proj
+*.tmp_proj_proj
+
+# User-specific files
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.sln.ide*
+
+# Resharper/Rider files
+_ReSharper.*/
+*.DotSettings.user
+
+# NuGet Packages
+# Unless you are managing packages manually in the repo, exclude them
+packages/
+
+# Custom Exclusions for Debug/Release artifacts
+[Dd]ebug/
+[Rr]elease/
+

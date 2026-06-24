@@ -1,0 +1,872 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestPlan type="OpenTap.TestPlan">
+  <Steps>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="65e40f2d-7054-4ffe-a12a-de8b3dd90758">
+      <Name Metadata="Step Name">1 - Instrument Identity</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgQry" Id="d3f61620-09c3-4bf0-8940-02cd373ffde9">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>*IDN?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>33120A</Expected>
+          <Name Metadata="Step Name">1.1 - IDN Query</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="8ec1fdd4-df8d-457c-b071-93fc6ed391f8">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand />
+          <ScpiCommand>*RST</ScpiCommand>
+          <SelectedParamCommand />
+          <ScpiParamTemplate />
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <Name Metadata="Step Name">1.2 - RST Reset</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="95337ac1-801b-4ad4-8885-c20ed5bda4d9">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>SYST:ERR?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>+0</Expected>
+          <Name Metadata="Step Name">1.3 - SYST ERR After Reset</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="b4d059b5-a9d4-4e91-bd88-3d6848b5ca4d">
+      <Name Metadata="Step Name">2 - AWG Function Basic Waveforms</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgFunction" Id="329da8cc-acab-48c4-9df8-a9a9f2b68ad3">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Sine</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.1 - Sine 1kHz 1Vpp</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="67fdf75c-3f22-4441-adac-f4fa5bf9401f">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Square</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>10000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>2</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.2 - Square 10kHz 2Vpp</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="b4ca4e5a-6034-4576-95a2-1d4b1a99f754">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Triangle</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>500</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>0.5</Amplitude>
+          <SetOffset>true</SetOffset>
+          <Offset>0.1</Offset>
+          <Name Metadata="Step Name">2.3 - Triangle 500Hz 0.5Vpp +0.1V</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="4c4cd94f-fec9-49a1-b3f0-5dfa442a56e8">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Ramp</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>2000</Frequency>
+          <SetAmplitude>false</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.4 - Ramp 2kHz freq only</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="346e74ac-a564-4ae6-80f9-a15fa9d9ae45">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>DC</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>false</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>false</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>true</SetOffset>
+          <Offset>2.5</Offset>
+          <Name Metadata="Step Name">2.5 - DC +2.5V offset</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="314b30e6-7d8f-4171-a688-ec632e1a782b">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>DC</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>false</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>false</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>true</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.5a - DC +0V offset</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="45daa2d6-1334-4f47-a5c2-1c78905c4474">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Noise</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>false</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>false</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.6 - Noise no params</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="f0d0588a-04aa-4c53-bf4c-7c763754fbe7">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Sinc</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>true</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.7 - Sinc built-in ARB</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="0672c21f-33e6-41f0-a049-1a98f1df8bc3">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Neg Ramp</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.8 - Neg Ramp 1kHz</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="3f042651-4454-4b75-906b-78aa19ac4797">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Exp Rise</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.9 - Exp Rise 1kHz</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="e9589ab9-61f1-4b43-bdc8-871414ee8ea1">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Exp Fall</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.10 - Exp Fall 1kHz</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="acfb7412-be65-441e-be75-4b8ca9c56734">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Cardiac</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">2.11 - Cardiac built-in ARB</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="167a6e7e-c3b6-4f27-a7f1-db4ce96b0a0c">
+      <Name Metadata="Step Name">3 - AWG Output Control</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgFunction" Id="5b6af48a-eaa2-4754-9102-d45a0f461a3d">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Sine</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">3.0 - Setup Sine 1kHz 1Vpp</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgOutput" Id="10a69736-a830-4c18-b38d-f0dadfd6d783">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <OutputState>No Change</OutputState>
+          <LoadName>50Ω</LoadName>
+          <SyncState>No Change</SyncState>
+          <Name Metadata="Step Name">3.1 - Load 50 Ohm</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgOutput" Id="1ab750fd-0ce7-47f8-9c95-c6270c0b626c">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <OutputState>No Change</OutputState>
+          <LoadName>No Change</LoadName>
+          <SyncState>Enable</SyncState>
+          <Name Metadata="Step Name">3.2 - Sync ON</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgOutput" Id="4c234352-7954-4c4a-8ffe-2283c0614242">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <OutputState>No Change</OutputState>
+          <LoadName>No Change</LoadName>
+          <SyncState>Disable</SyncState>
+          <Name Metadata="Step Name">3.3 - Sync OFF</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgOutput" Id="eaa99970-9982-4750-b1bc-9bcad0717634">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <OutputState>No Change</OutputState>
+          <LoadName>High-Z</LoadName>
+          <SyncState>No Change</SyncState>
+          <Name Metadata="Step Name">3.4 - Load High-Z</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="13f95402-ff41-4f2b-b4d0-c9ee4eea18c7">
+      <Name Metadata="Step Name">4 - AWG Measure Read-Back Validation</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgFunction" Id="12d0cff5-a52d-438c-b408-c3192bebebff">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Sine</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>5000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>2</Amplitude>
+          <SetOffset>true</SetOffset>
+          <Offset>0.1</Offset>
+          <Name Metadata="Step Name">4.0 - Setup Sine 5kHz 2Vpp +0.1V</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgMeasure" Id="62e5e753-9d90-4cd3-9fff-6a98102c0dfb">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Target>Frequency</Target>
+          <LowLimit>4990</LowLimit>
+          <HighLimit>5010</HighLimit>
+          <Name Metadata="Step Name">4.1 - Measure Frequency 4990-5010Hz</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgMeasure" Id="2e4f762e-6c41-418a-b134-fe8ce7e5dc07">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Target>Amplitude</Target>
+          <LowLimit>1.98</LowLimit>
+          <HighLimit>2.02</HighLimit>
+          <Name Metadata="Step Name">4.2 - Measure Amplitude 1.98-2.02Vpp</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgMeasure" Id="7d7bd88e-2f55-49b0-ba92-44c88640c6d7">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Target>Offset</Target>
+          <LowLimit>0.09</LowLimit>
+          <HighLimit>0.11</HighLimit>
+          <Name Metadata="Step Name">4.3 - Measure Offset 0.09-0.11V</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="5681eee8-0c88-4f33-906e-901ea7176018">
+      <Name Metadata="Step Name">5 - AWG Command Direct SCPI</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgCmd" Id="af6fdae7-fb8e-499b-a953-65a67a1b47a5">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand />
+          <ScpiCommand>*CLS</ScpiCommand>
+          <SelectedParamCommand />
+          <ScpiParamTemplate />
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <Name Metadata="Step Name">5.1 - Command CLS</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="67a4c1e1-7ed9-4757-8d5e-e345315d0a27">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand>DATA:DEL:ALL — Delete all user-defined waveforms from memory</SelectedCommand>
+          <ScpiCommand>DATA:DEL:ALL</ScpiCommand>
+          <SelectedParamCommand />
+          <ScpiParamTemplate />
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <Name Metadata="Step Name">5.2 - Delete All User Waveform</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="849987a1-d272-4c64-a1ca-4b4ae2e85073">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand />
+          <ScpiCommand />
+          <SelectedParamCommand>Set Frequency</SelectedParamCommand>
+          <ScpiParamTemplate>FREQ {Value}</ScpiParamTemplate>
+          <ParameterValue>3000</ParameterValue>
+          <ParameterValue2 />
+          <Validate>true</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery>FREQ?</ValidationQuery>
+          <ExpectedResponse>3000</ExpectedResponse>
+          <Name Metadata="Step Name">5.3 - Set Freq param template 3kHz</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="1dd80ae2-a10a-4633-835a-4fa409112a69">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand />
+          <ScpiCommand>VOLT 1.5</ScpiCommand>
+          <SelectedParamCommand />
+          <ScpiParamTemplate />
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>true</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery>VOLT?</ValidationQuery>
+          <ExpectedResponse>1.5</ExpectedResponse>
+          <Name Metadata="Step Name">5.4 - VOLT 1.5 custom with validation</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="1e206a75-6cb4-4f0a-92bf-1e5603a00777">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand>SYST:RWL — Set AWG in remote Lock mode</SelectedCommand>
+          <ScpiCommand>SYST:RWL</ScpiCommand>
+          <SelectedParamCommand />
+          <ScpiParamTemplate />
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <Name Metadata="Step Name">5.5 - Lock Display</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="78f86920-3a24-493a-b67f-b78ed913903e">
+      <Name Metadata="Step Name">6 - AWG Query SCPI Queries</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgQry" Id="6b3a2de2-9e81-4836-b16e-3f0f436e57f6">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>FUNC?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <Name Metadata="Step Name">6.1 - FUNC no check</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="2d4ea358-cddb-4f02-b541-7f8c19051164">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>FREQ?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>3000</Expected>
+          <Name Metadata="Step Name">6.2 - FREQ check 3000</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="8a0564cf-cca5-4a17-b3e6-79dac05465ec">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>VOLT?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>1.5</Expected>
+          <Name Metadata="Step Name">6.3 - VOLT check 1.5</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="bd33bf5b-6f74-47e7-8a12-e1dbba8a4048">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>VOLT:OFFS?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <Name Metadata="Step Name">6.4 - VOLT OFFS no check</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="f4393956-c1b5-413a-95bc-a37ed5251d59">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery>SYST:ERR? — Read and clear next error from queue</SelectedQuery>
+          <ScpiQuery>SYST:ERR?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>no error</Expected>
+          <Name Metadata="Step Name">6.5 - OUTP check off</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="ad83816f-3069-45a7-ba08-f5df79b0551f" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">7 - ARB Write and Execute</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgCmd" Id="ec82647e-3f55-49e7-b109-8eb341036fcd">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand>DATA:DEL:ALL — Delete all user-defined waveforms from memory</SelectedCommand>
+          <ScpiCommand>DATA:DEL:ALL</ScpiCommand>
+          <SelectedParamCommand></SelectedParamCommand>
+          <ScpiParamTemplate></ScpiParamTemplate>
+          <ParameterValue></ParameterValue>
+          <ParameterValue2></ParameterValue2>
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <Name Metadata="Step Name">7.1a- Delete All ARB Waveform</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgArbWrite" Id="7524bdff-9dd2-4fc8-aed0-16029c612e10">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <WaveformName>SINE32</WaveformName>
+          <VerifyCatalog>true</VerifyCatalog>
+          <SkipIfPresent>false</SkipIfPresent>
+          <DataFormat>ASCII</DataFormat>
+          <ByteOrder>LittleEndian</ByteOrder>
+          <DataSource>Inline</DataSource>
+          <BinaryFilePath />
+          <CsvFilePath />
+          <InlineData>0,399,783,1137,1447,1698,1883,1989,2047,1989,1883,1698,1447,1137,783,399,0,-399,-783,-1137,-1447,-1698,-1883,-1989,-2047,-1989,-1883,-1698,-1447,-1137,-783,-399</InlineData>
+          <ArbWaveformNameOutput>SINE32</ArbWaveformNameOutput>
+          <Name Metadata="Step Name">7.1b - ASCII Inline 32pt Sine SINE32</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="7bd9e79b-ca86-47a4-a361-b1865ed5d18e">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Custom ARB</Waveform>
+          <ArbWaveformName>SINE32</ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">7.1b - Activate Custom ARB SINE32</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgArbWrite" Id="03448054-6a06-43ec-a0f7-292f97b97587">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <WaveformName>SINE128</WaveformName>
+          <VerifyCatalog>true</VerifyCatalog>
+          <SkipIfPresent>false</SkipIfPresent>
+          <DataFormat>ASCII</DataFormat>
+          <ByteOrder>LittleEndian</ByteOrder>
+          <DataSource>File</DataSource>
+          <BinaryFilePath />
+          <CsvFilePath>Packages\FTS_AWG\Validation\arb_sine_128pt.csv</CsvFilePath>
+          <InlineData />
+          <ArbWaveformNameOutput>SINE128</ArbWaveformNameOutput>
+          <Name Metadata="Step Name">7.2 - ASCII CSV File 128pt Sine SINE128</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="df9a5fbd-3801-42f8-b1e3-51ad37f857fb">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Custom ARB</Waveform>
+          <ArbWaveformName>SINE128</ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">7.2b - Activate Custom ARB SINE128</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgArbWrite" Id="f69652b7-c9b6-4efa-9fac-b7f1462a7849">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <WaveformName>TRI32</WaveformName>
+          <VerifyCatalog>true</VerifyCatalog>
+          <SkipIfPresent>false</SkipIfPresent>
+          <DataFormat>ASCII</DataFormat>
+          <ByteOrder>LittleEndian</ByteOrder>
+          <DataSource>File</DataSource>
+          <BinaryFilePath>Packages\FTS_AWG\Validation\arb_triangle_32pt.csv</BinaryFilePath>
+          <CsvFilePath>Packages\FTS_AWG\Validation\arb_triangle_32pt.csv</CsvFilePath>
+          <InlineData />
+          <ArbWaveformNameOutput>TRI32</ArbWaveformNameOutput>
+          <Name Metadata="Step Name">7.3 - Binary from CSV 32pt Triangle TRI32</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="5ecd8270-c268-4272-a612-50fd6ca73921">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Custom ARB</Waveform>
+          <ArbWaveformName>TRI32</ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>500</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">7.3b - Activate Custom ARB TRI32</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="ee438593-7fd9-4e73-ab97-d17df8857b60">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Exp Fall</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">7.3c-Set Function  EXP FALL</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="568e5a41-81a0-4d94-bdc4-22cd9fa2f6bd">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand>DATA:DEL:ALL — Delete all user-defined waveforms from memory</SelectedCommand>
+          <ScpiCommand>DATA:DEL:ALL</ScpiCommand>
+          <SelectedParamCommand></SelectedParamCommand>
+          <ScpiParamTemplate></ScpiParamTemplate>
+          <ParameterValue></ParameterValue>
+          <ParameterValue2></ParameterValue2>
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <Name Metadata="Step Name">7.3d- Delete All ARB Waveform</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgArbWrite" Id="6b4ea59d-eb11-481f-998a-34cccfc4a164">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <WaveformName>SINEBIN</WaveformName>
+          <VerifyCatalog>true</VerifyCatalog>
+          <SkipIfPresent>false</SkipIfPresent>
+          <DataFormat>Binary</DataFormat>
+          <ByteOrder>LittleEndian</ByteOrder>
+          <DataSource>File</DataSource>
+          <BinaryFilePath>Packages\FTS_AWG\Validation\arb_sine_32pt.bin</BinaryFilePath>
+          <CsvFilePath />
+          <InlineData />
+          <ArbWaveformNameOutput>SINEBIN</ArbWaveformNameOutput>
+          <Name Metadata="Step Name">7.4 - IEEE 488.2 bin File 32pt Sine SINEBIN</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="38ade307-e121-452a-bfb3-7b19c11420f7">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Custom ARB</Waveform>
+          <ArbWaveformName>SINEBIN</ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">7.4b - Activate Custom ARB SINEBIN</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgArbWrite" Id="6fdaa7d1-7959-4a62-b4f5-1eaabccf1800">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <WaveformName>SINEBIN</WaveformName>
+          <VerifyCatalog>false</VerifyCatalog>
+          <SkipIfPresent>true</SkipIfPresent>
+          <DataFormat>ASCII</DataFormat>
+          <ByteOrder>LittleEndian</ByteOrder>
+          <DataSource>Inline</DataSource>
+          <BinaryFilePath />
+          <CsvFilePath />
+          <InlineData>0,399,783,1137,1447,1698,1883,1989,2047,1989,1883,1698,1447,1137,783,399,0,-399,-783,-1137,-1447,-1698,-1883,-1989,-2047,-1989,-1883,-1698,-1447,-1137,-783,-399</InlineData>
+          <ArbWaveformNameOutput>SINEBIN</ArbWaveformNameOutput>
+          <Name Metadata="Step Name">7.5 - SkipIfPresent SINEBIN already present</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgArbWrite" Id="f49de933-0236-43c3-a070-8a1f19d2967c">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <WaveformName>SQ32</WaveformName>
+          <VerifyCatalog>true</VerifyCatalog>
+          <SkipIfPresent>false</SkipIfPresent>
+          <DataFormat>ASCII</DataFormat>
+          <ByteOrder>LittleEndian</ByteOrder>
+          <DataSource>Inline</DataSource>
+          <BinaryFilePath />
+          <CsvFilePath />
+          <InlineData>2047,2047,2047,2047,2047,2047,2047,2047,2047,2047,2047,2047,2047,2047,2047,2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047,-2047</InlineData>
+          <ArbWaveformNameOutput>SQ32</ArbWaveformNameOutput>
+          <Name Metadata="Step Name">7.6 - ASCII Inline 32pt Square SQ32</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="fcebee5f-7604-4581-9dce-dfc76ed58894">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Custom ARB</Waveform>
+          <ArbWaveformName>SQ32</ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>2000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>2</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">7.6b - Activate Custom ARB SQ32</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="0b2e37da-24ad-4205-8d9b-35f81bda27a0">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>FUNC:USER?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>SQ32</Expected>
+          <Name Metadata="Step Name">7.6c - FUNC USER contains SQ32</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgArbWrite" Id="66d0e977-342e-4883-b233-5f39434d5320">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <WaveformName>TRIBE</WaveformName>
+          <VerifyCatalog>true</VerifyCatalog>
+          <SkipIfPresent>false</SkipIfPresent>
+          <DataFormat>Binary</DataFormat>
+          <ByteOrder>BigEndian</ByteOrder>
+          <DataSource>File</DataSource>
+          <BinaryFilePath>Packages\FTS_AWG\Validation\arb_triangle_32pt.bin</BinaryFilePath>
+          <CsvFilePath />
+          <InlineData />
+          <ArbWaveformNameOutput>TRIBE</ArbWaveformNameOutput>
+          <Name Metadata="Step Name">7.8 - Binary BigEndian 32pt Triangle TRIBE</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFunction" Id="5eecbf5c-9c6d-45ab-ac2c-192121d18b34">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Custom ARB</Waveform>
+          <ArbWaveformName>TRIBE</ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>10000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>3</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">7.8a - Activate Custom ARB TRIBE</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="6fde0e93-bde1-4bd8-9fcb-30f71a704570">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>FUNC:USER?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>TRIBE</Expected>
+          <Name Metadata="Step Name">7.8b - FUNC USER contains TRIBE</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="0a04c46d-f9ee-4b17-b7de-f739b8fa74de">
+      <Name Metadata="Step Name">8 - Advanced Modulation and Waveform Modes</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgPulse" Id="bf91ced0-0eba-44f2-86ca-288fdc38a3e5">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Period>0.001</Period>
+          <Width>0.0002</Width>
+          <Delay>0</Delay>
+          <PolarityName>Normal</PolarityName>
+          <DutyCycle>50</DutyCycle>
+          <Name Metadata="Step Name">8.1 - Pulse Period 1ms Width 0.2ms</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgModulationAm" Id="556755d7-2e9a-4ff4-a86a-b2ce789e18e2">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>true</Enable>
+          <SourceName>Internal</SourceName>
+          <InternalFunctionName>Sine</InternalFunctionName>
+          <Depth>80</Depth>
+          <InternalFrequency>100</InternalFrequency>
+          <Name Metadata="Step Name">8.2 - AM Internal Sine 100Hz 80pct</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgModulationAm" Id="8c1ac95d-2d61-4617-8bc8-e9b5deefb446">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>false</Enable>
+          <SourceName>Internal</SourceName>
+          <InternalFunctionName>Sine</InternalFunctionName>
+          <Depth>50</Depth>
+          <InternalFrequency>100</InternalFrequency>
+          <Name Metadata="Step Name">8.3 - AM Disable</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgModulationFm" Id="9bc43c81-b43f-4a70-9d71-defd1162afbe">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>true</Enable>
+          <SourceName>Internal</SourceName>
+          <InternalFunctionName>Sine</InternalFunctionName>
+          <Deviation>500</Deviation>
+          <InternalFrequency>200</InternalFrequency>
+          <Name Metadata="Step Name">8.4 - FM Internal Sine 200Hz 500Hz dev</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgModulationFm" Id="7c78f5cf-04bf-48ec-8afc-973acecc3a63">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>false</Enable>
+          <SourceName>Internal</SourceName>
+          <InternalFunctionName>Sine</InternalFunctionName>
+          <Deviation>100</Deviation>
+          <InternalFrequency>100</InternalFrequency>
+          <Name Metadata="Step Name">8.5 - FM Disable</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgSweep" Id="50caa55b-5e60-40e7-9eda-86936136c1ed">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>true</Enable>
+          <SweepMode>Linear</SweepMode>
+          <StartFrequency>100</StartFrequency>
+          <StopFrequency>10000</StopFrequency>
+          <SweepTime>1</SweepTime>
+          <TriggerSource>Immediate</TriggerSource>
+          <Name Metadata="Step Name">8.6 - Sweep Linear 100Hz-10kHz 1s</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgSweep" Id="be519232-4921-4a83-b2fd-5af986db3198">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>false</Enable>
+          <SweepMode>Linear</SweepMode>
+          <StartFrequency>100</StartFrequency>
+          <StopFrequency>10000</StopFrequency>
+          <SweepTime>1</SweepTime>
+          <TriggerSource>Immediate</TriggerSource>
+          <Name Metadata="Step Name">8.7 - Sweep Disable</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgBurst" Id="09c295fb-3c1d-4c89-be13-098d5f99d4ba">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>true</Enable>
+          <Source>Internal</Source>
+          <BurstMode>Triggered</BurstMode>
+          <CycleCount>5</CycleCount>
+          <BurstPhase>0</BurstPhase>
+          <BurstRate>100</BurstRate>
+          <BurstPeriod>0.01</BurstPeriod>
+          <TriggerSource>Immediate</TriggerSource>
+          <GatePolarity>Normal</GatePolarity>
+          <Name Metadata="Step Name">8.8 - Burst Triggered 5 cycles Internal</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgBurst" Id="97aa5684-4fdc-4bfa-9678-3d6417d8022e">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>true</Enable>
+          <Source>External</Source>
+          <BurstMode>Gated</BurstMode>
+          <CycleCount>1</CycleCount>
+          <BurstPhase>0</BurstPhase>
+          <BurstRate>100</BurstRate>
+          <BurstPeriod>0.01</BurstPeriod>
+          <TriggerSource>External</TriggerSource>
+          <GatePolarity>Normal</GatePolarity>
+          <Name Metadata="Step Name">8.9 - Burst Gated External Normal</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgBurst" Id="b3bb78a9-8f44-4fb5-a430-9284b20c865a">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>false</Enable>
+          <Source>Internal</Source>
+          <BurstMode>Triggered</BurstMode>
+          <CycleCount>1</CycleCount>
+          <BurstPhase>0</BurstPhase>
+          <BurstRate>100</BurstRate>
+          <BurstPeriod>0.01</BurstPeriod>
+          <TriggerSource>Immediate</TriggerSource>
+          <GatePolarity>Normal</GatePolarity>
+          <Name Metadata="Step Name">8.10 - Burst Disable</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFsk" Id="c641f96d-059f-4301-aaab-0c4794a21b7a">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>true</Enable>
+          <HopFrequency>5000</HopFrequency>
+          <SourceName>Internal</SourceName>
+          <FskRate>100</FskRate>
+          <Name Metadata="Step Name">8.11 - FSK Internal 5kHz hop 100Hz rate</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgFsk" Id="f89112c0-cff4-45cd-b6c2-13db24ee01da">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Enable>false</Enable>
+          <HopFrequency>1000</HopFrequency>
+          <SourceName>Internal</SourceName>
+          <FskRate>100</FskRate>
+          <Name Metadata="Step Name">8.12 - FSK Disable</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="dc6742ca-7387-4d18-8525-1f875dafedfc">
+      <Name Metadata="Step Name">9 - Cleanup</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_AWG.AwgFunction" Id="1e1e74b4-b28b-482e-85f6-32679aaaeef8">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <Waveform>Exp Fall</Waveform>
+          <ArbWaveformName></ArbWaveformName>
+          <SetFrequency>true</SetFrequency>
+          <Frequency>1000</Frequency>
+          <SetAmplitude>true</SetAmplitude>
+          <Amplitude>1</Amplitude>
+          <SetOffset>false</SetOffset>
+          <Offset>0</Offset>
+          <Name Metadata="Step Name">AWG Function Exp Fall</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="121bbe96-1f73-4f64-805b-75084fbbfe0c">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand>DATA:DEL:ALL — Delete all user-defined waveforms from memory</SelectedCommand>
+          <ScpiCommand>DATA:DEL:ALL</ScpiCommand>
+          <SelectedParamCommand></SelectedParamCommand>
+          <ScpiParamTemplate></ScpiParamTemplate>
+          <ParameterValue></ParameterValue>
+          <ParameterValue2></ParameterValue2>
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <Name Metadata="Step Name">9.1 - Delete ARB Waveform</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgCmd" Id="74574a91-0348-4fc4-8502-140b3790ca6a">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedCommand />
+          <ScpiCommand>*RST</ScpiCommand>
+          <SelectedParamCommand />
+          <ScpiParamTemplate />
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <SelectedQuery></SelectedQuery>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <Name Metadata="Step Name">9.2 - RST restore defaults</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_AWG.AwgQry" Id="337d929b-ba87-4f15-8378-c8f45ade12a9">
+          <Awg Source="OpenTap.InstrumentSettings">AWG</Awg>
+          <SelectedQuery />
+          <ScpiQuery>SYST:ERR?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>+0</Expected>
+          <Name Metadata="Step Name">9.3 - SYST ERR should be +0</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+  </Steps>
+  <Package.Dependencies>
+    <Package Name="OpenTAP" Version="^9.32.3+026697de" />
+  </Package.Dependencies>
+</TestPlan>
