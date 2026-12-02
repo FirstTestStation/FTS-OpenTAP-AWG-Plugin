@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Xml.Serialization;
 
 namespace FTS_AWG
 {
@@ -14,14 +15,17 @@ namespace FTS_AWG
 
         private GenericAwg _awg;
 
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
+
         [Display("AWG", Group: "Hardware", Order: 1,
             Description: "Reference to the Basic AWG instrument to configure.")]
-        public GenericAwg Awg
+        public override GenericAwg Awg
         {
             get => _awg;
             set
             {
                 _awg = value;
+                OnPropertyChanged(nameof(IsMultiChannel));
                 _cc = null; // Reset cache
 
                 // Notifier l'UI de rafraîchir toutes les listes et visibilités
@@ -60,15 +64,14 @@ namespace FTS_AWG
 
         [Browsable(false)]
         public IEnumerable<string> AvailableWaveforms =>
-            AwgScpiRepository.GetWaveforms(Awg?.Model).Select(w => w.Name);
+            AwgScpiRepository.GetWaveforms(Awg?.Model).Select(w => w.Name).Distinct();
 
         [Browsable(false)]
         public bool IsCustomArb
         {
             get
             {
-                var wave = AwgScpiRepository.GetWaveforms(Awg?.Model)
-                            .FirstOrDefault(w => w.Name == Waveform);
+                var wave = AwgScpiRepository.FindWaveform(GetDef(), WaveformAlias);
                 // Custom ARB si IsArb est vrai ET que la valeur SCPI est vide/nulle
                 return wave?.IsArb == true && string.IsNullOrWhiteSpace(wave.ScpiValue);
             }
@@ -78,17 +81,28 @@ namespace FTS_AWG
 
         #region Properties
 
-        private string _waveform = "";
-        [Display("Waveform", Group: "Setup", Order: 2)]
-        [AvailableValues(nameof(AvailableWaveforms))]
-        public string Waveform
+        // Stored in the TapPlan: DMM/AWG-independent alias (hidden)
+        private string _waveformAlias = "";
+        [Browsable(false)]
+        public string WaveformAlias
         {
-            get => _waveform;
+            get => _waveformAlias;
             set
             {
-                _waveform = value;
+                _waveformAlias = value;
                 OnPropertyChanged(nameof(IsCustomArb));
             }
+        }
+
+        // Shown in the editor: the waveform name of the selected AWG (not saved in the TapPlan)
+        [Display("Waveform", Group: "Setup", Order: 2)]
+        [AvailableValues(nameof(AvailableWaveforms))]
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string Waveform
+        {
+            get => AwgScpiRepository.FindWaveform(GetDef(), WaveformAlias)?.Name ?? WaveformAlias;
+            set => WaveformAlias = AwgScpiRepository.ToAlias(GetDef()?.Waveforms, w => w.Name, w => w.Alias, value);
         }
 
         [Display("ARB Waveform Name", Group: "Setup", Order: 2.1)]
@@ -132,18 +146,25 @@ namespace FTS_AWG
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
             if (CC == null) throw new Exception($"No definition found for model '{Awg.Model}'.");
 
             var culture = System.Globalization.CultureInfo.InvariantCulture;
             var def = AwgScpiRepository.GetDefinition(Awg.Model);
 
             // 1. Waveform Configuration
-            if (!string.IsNullOrWhiteSpace(Waveform))
+            if (!string.IsNullOrWhiteSpace(WaveformAlias))
             {
-                var waveDef = def.Waveforms.FirstOrDefault(w => w.Name == Waveform);
-                string scpiVal = waveDef?.ScpiValue ?? Waveform;
+                var waveDef = AwgScpiRepository.FindWaveform(def, WaveformAlias);
+                if (waveDef == null)
+                {
+                    Log.Error($"Waveform '{WaveformAlias}' is not available on {Awg.Model}.");
+                    UpgradeVerdict(Verdict.Fail);
+                    return;
+                }
+                string scpiVal = waveDef.ScpiValue ?? waveDef.Name;
 
-                if (waveDef?.IsArb == true)
+                if (waveDef.IsArb)
                 {
                     // Cas ARB (Custom ou Prédéfini)
                     string arbName = string.IsNullOrWhiteSpace(scpiVal) ? ArbWaveformName : scpiVal;
@@ -157,12 +178,12 @@ namespace FTS_AWG
 
                     // Sélection de l'ARB
                     if (!string.IsNullOrEmpty(CC.ArbSelectCommand))
-                        Awg.ScpiCommandValidated(CC.ArbSelectCommand.Replace("{ScpiValue}", arbName), null, null);
+                        Validated(CC.ArbSelectCommand.Replace("{ScpiValue}", arbName), null, null);
 
                     // Activation du mode ARB
                     if (!string.IsNullOrEmpty(CC.ArbActivateCommand))
                     {
-                        if (!Awg.ScpiCommandValidated(CC.ArbActivateCommand, CC.ArbQuery, arbName))
+                        if (!Validated(CC.ArbActivateCommand, CC.ArbQuery, arbName))
                         {
                             Log.Error($"ARB activation failed for '{arbName}'.");
                             UpgradeVerdict(Verdict.Fail);
@@ -176,12 +197,12 @@ namespace FTS_AWG
                     // Waveform Standard
                     if (!string.IsNullOrEmpty(CC.FunctionCommand))
                     {
-                        if (!Awg.ScpiCommandValidated(CC.FunctionCommand.Replace("{Waveform}", scpiVal), CC.FunctionQuery, scpiVal))
+                        if (!Validated(CC.FunctionCommand.Replace("{Waveform}", scpiVal), CC.FunctionQuery, scpiVal))
                         {
                             UpgradeVerdict(Verdict.Fail);
                             return;
                         }
-                        Awg.ActiveWaveform = Waveform;
+                        Awg.ActiveWaveform = waveDef.Name;
                     }
                 }
             }
@@ -190,7 +211,7 @@ namespace FTS_AWG
             if (SetFrequency && IsFrequencySupported)
             {
                 string fStr = Frequency.ToString("G", culture);
-                if (Awg.ScpiCommandValidated(CC.FrequencyCommand.Replace("{Value}", fStr), CC.FrequencyQuery, fStr))
+                if (Validated(CC.FrequencyCommand.Replace("{Value}", fStr), CC.FrequencyQuery, fStr))
                     Awg.ActiveFrequency = Frequency;
             }
 
@@ -198,7 +219,7 @@ namespace FTS_AWG
             if (SetAmplitude && IsAmplitudeSupported)
             {
                 string aStr = Amplitude.ToString("G", culture);
-                if (Awg.ScpiCommandValidated(CC.AmplitudeCommand.Replace("{Value}", aStr), CC.AmplitudeQuery, aStr))
+                if (Validated(CC.AmplitudeCommand.Replace("{Value}", aStr), CC.AmplitudeQuery, aStr))
                     Awg.ActiveAmplitude = Amplitude;
             }
 
@@ -206,7 +227,7 @@ namespace FTS_AWG
             if (SetOffset && IsOffsetSupported)
             {
                 string oStr = Offset.ToString("G", culture);
-                if (Awg.ScpiCommandValidated(CC.OffsetCommand.Replace("{Value}", oStr), CC.OffsetQuery, oStr))
+                if (Validated(CC.OffsetCommand.Replace("{Value}", oStr), CC.OffsetQuery, oStr))
                     Awg.ActiveOffset = Offset;
             }
 

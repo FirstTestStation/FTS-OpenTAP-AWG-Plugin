@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Xml.Serialization;
 
 namespace FTS_AWG
 {
@@ -16,13 +17,16 @@ namespace FTS_AWG
         #region Properties
 
         private GenericAwg _awg;
+
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
         [Display("AWG", Group: "Hardware", Order: 1, Description: "Reference to the AWG instrument.")]
-        public GenericAwg Awg
+        public override GenericAwg Awg
         {
             get => _awg;
             set
             {
                 _awg = value;
+                OnPropertyChanged(nameof(IsMultiChannel));
                 // Force le rafraîchissement des conditions d'affichage
                 OnPropertyChanged(nameof(IsPeriodSupported));
                 OnPropertyChanged(nameof(IsWidthSupported));
@@ -66,10 +70,18 @@ namespace FTS_AWG
         [EnabledIf(nameof(IsDelaySupported), true, HideIfDisabled = true)]
         public double Delay { get; set; } = 0.0;
 
+        [Browsable(false)] public string PolarityAlias { get; set; } = "";
+
         [Display("Polarity", "Select the pulse signal polarity (Normal/Inverted).", Group: "Pulse Parameters", Order: 5)]
         [EnabledIf(nameof(IsPolaritySupported), true, HideIfDisabled = true)]
         [AvailableValues(nameof(AvailablePolarities))]
-        public string PolarityName { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string PolarityName
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.Polarities, PolarityAlias)?.Name ?? PolarityAlias;
+            set => PolarityAlias = AwgScpiRepository.ToAlias(GetDef()?.Polarities, i => i.Name, i => i.Alias, value);
+        }
 
         [Browsable(false)]
         public List<string> AvailablePolarities =>
@@ -87,11 +99,22 @@ namespace FTS_AWG
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
 
             var def = AwgScpiRepository.GetDefinition(Awg.Model)
                 ?? throw new Exception($"No definition found for model '{Awg.Model}'.");
 
             var cc = def.CommonCommands;
+
+            // Resolve the polarity alias on this AWG BEFORE sending anything
+            if (IsPolaritySupported && !string.IsNullOrEmpty(PolarityAlias)
+                && AwgScpiRepository.FindItem(def.Polarities, PolarityAlias) == null)
+            {
+                Log.Error($"Polarity '{PolarityAlias}' is not available on {Awg.Model}.");
+                UpgradeVerdict(Verdict.Fail);
+                return;
+            }
+
             var msgParts = new List<string>();
 
             // --- Construction dynamique du message de log ---
@@ -99,7 +122,7 @@ namespace FTS_AWG
             if (IsWidthSupported) msgParts.Add($"Width: {Width} s");
             if (IsDelaySupported && Delay > 0) msgParts.Add($"Delay: {Delay} s");
 
-            if (IsPolaritySupported && !string.IsNullOrEmpty(PolarityName))
+            if (IsPolaritySupported && !string.IsNullOrEmpty(PolarityAlias))
                 msgParts.Add($"Polarity: {PolarityName}");
 
             if (IsDutyCycleSupported) msgParts.Add($"DutyCycle: {DutyCycle}%");
@@ -120,7 +143,7 @@ namespace FTS_AWG
             if (!string.IsNullOrEmpty(cc.PulseFuncCommand))
             {
                 if (!string.IsNullOrEmpty(cc.PulseFuncQuery))
-                    Awg.ScpiCommandValidated(cc.PulseFuncCommand, cc.PulseFuncQuery, "PULS");
+                    Validated(cc.PulseFuncCommand, cc.PulseFuncQuery, "PULS");
                 else
                     Awg.ScpiCommand(cc.PulseFuncCommand);
             }
@@ -129,31 +152,31 @@ namespace FTS_AWG
             if (IsPeriodSupported)
             {
                 string pStr = Period.ToString("F9", System.Globalization.CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(cc.PulsePeriodCommand.Replace("{Value}", pStr), cc.PulsePeriodQuery, pStr);
+                Validated(cc.PulsePeriodCommand.Replace("{Value}", pStr), cc.PulsePeriodQuery, pStr);
             }
 
             // 3. Width
             if (IsWidthSupported)
             {
                 string wStr = Width.ToString("F9", System.Globalization.CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(cc.PulseWidthCommand.Replace("{Value}", wStr), cc.PulseWidthQuery, wStr);
+                Validated(cc.PulseWidthCommand.Replace("{Value}", wStr), cc.PulseWidthQuery, wStr);
             }
 
             // 4. Delay
             if (IsDelaySupported && Delay > 0)
             {
                 string dStr = Delay.ToString("F9", System.Globalization.CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(cc.PulseDelayCommand.Replace("{Value}", dStr), cc.PulseDelayQuery, dStr);
+                Validated(cc.PulseDelayCommand.Replace("{Value}", dStr), cc.PulseDelayQuery, dStr);
             }
 
             // 5. Polarity
-            if (IsPolaritySupported && !string.IsNullOrEmpty(PolarityName))
+            if (IsPolaritySupported && !string.IsNullOrEmpty(PolarityAlias))
             {
-                var polItem = def.Polarities.FirstOrDefault(p => p.Name == PolarityName);
+                var polItem = AwgScpiRepository.FindItem(def.Polarities, PolarityAlias);
                 if (polItem != null)
                 {
                     // Replaces {Value} with the ScpiValue from XML (e.g., "NORM" or "INV")
-                    Awg.ScpiCommandValidated(
+                    Validated(
                         cc.PulsePolarityCommand.Replace("{Value}", polItem.ScpiValue),
                         cc.PulsePolarityQuery,
                         polItem.ScpiValue
@@ -166,7 +189,7 @@ namespace FTS_AWG
             if (IsDutyCycleSupported)
             {
                 string dcStr = DutyCycle.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(cc.PulseDutyCycleCommand.Replace("{Value}", dcStr), cc.PulseDutyCycleQuery, dcStr);
+                Validated(cc.PulseDutyCycleCommand.Replace("{Value}", dcStr), cc.PulseDutyCycleQuery, dcStr);
             }
 
             Log.Info("Pulse configured successfully.");

@@ -34,6 +34,21 @@ namespace FTS_AWG
             }
         }
 
+        // Alias = standard name stored in the TapPlan. Falls back to Name when the attribute is absent
+        // (so XML files without aliases keep working).
+        private static string AliasOf(XElement e) =>
+            e.Attribute("Alias")?.Value ?? e.Attribute("Name")?.Value;
+
+        private static List<AwgXmlItem> ParseItems(XElement node, string section, string element) =>
+            node.Element(section)?.Elements(element)
+                .Select(e => new AwgXmlItem
+                {
+                    Name = e.Attribute("Name")?.Value,
+                    Alias = AliasOf(e),
+                    ScpiValue = e.Attribute("ScpiValue")?.Value,
+                    Description = e.Attribute("Description")?.Value
+                }).ToList() ?? new List<AwgXmlItem>();
+
         private static AwgDefinition ParseAwgNode(XElement node)
         {
             var def = new AwgDefinition
@@ -55,6 +70,10 @@ namespace FTS_AWG
             var cc = node.Element("CommonCommands");
             if (cc != null)
             {
+                // Channels
+                def.CommonCommands.ChannelCount = int.TryParse(cc.Element("ChannelCount")?.Value, out int chCount) && chCount > 0 ? chCount : 1;
+                def.CommonCommands.ModChannelCount = int.TryParse(cc.Element("ModChannelCount")?.Value, out int modCh) && modCh > 0 ? modCh : 0;
+
                 // Output ON/OFF
                 def.CommonCommands.OutputOnCommand = cc.Element("OutputOnCommand")?.Value;
                 def.CommonCommands.OutputOffCommand = cc.Element("OutputOffCommand")?.Value;
@@ -284,9 +303,10 @@ namespace FTS_AWG
                 .Select(w => new AwgWaveform
                 {
                     Name = w.Attribute("Name")?.Value,
+                    Alias = AliasOf(w),
                     ScpiValue = w.Attribute("ScpiValue")?.Value,
                     IsArb = bool.Parse(w.Attribute("IsArb")?.Value ?? "false"),
-                    ArbType = Enum.TryParse(w.Attribute("ArbType")?.Value, out ArbType at)? at : ArbType.None,
+                    ArbType = Enum.TryParse(w.Attribute("ArbType")?.Value, out ArbType at) ? at : ArbType.None,
                     Unit = w.Attribute("Unit")?.Value ?? "Hz",
                     FreqMin = double.TryParse(w.Attribute("FreqMin")?.Value, out double fmin) ? fmin : 0,
                     FreqMax = double.TryParse(w.Attribute("FreqMax")?.Value, out double fmax) ? fmax : 15e6,
@@ -294,112 +314,25 @@ namespace FTS_AWG
                     AmpMax = double.TryParse(w.Attribute("AmpMax")?.Value, out double amax) ? amax : 10.0,
                 }).ToList() ?? new List<AwgWaveform>();
 
-            def.AmInternalFunctions = node.Element("AM_Internal_Functions")?.Elements("Function")
-    .Select(f => new AwgXmlItem
-    {
-        Name = f.Attribute("Name")?.Value,
-        ScpiValue = f.Attribute("ScpiValue")?.Value,
-        Description = f.Attribute("Description")?.Value
-    }).ToList() ?? new List<AwgXmlItem>();
-
-            def.FmInternalFunctions = node.Element("FM_Internal_Functions")?.Elements("Function")
-.Select(f => new AwgXmlItem
-{
-Name = f.Attribute("Name")?.Value,
-ScpiValue = f.Attribute("ScpiValue")?.Value,
-Description = f.Attribute("Description")?.Value
-}).ToList() ?? new List<AwgXmlItem>();
-
-
-            def.OutputLoad = node.Element("OutputLoads")?.Elements("Load")
-    .Select(m => new AwgXmlItem
-    {
-        Name = m.Attribute("Name")?.Value,
-        ScpiValue = m.Attribute("ScpiValue")?.Value,
-        Description = m.Attribute("Description")?.Value
-    }).ToList() ?? new List<AwgXmlItem>();
-
-
-            def.BurstModes = node.Element("BurstModes")?.Elements("Mode")
-    .Select(m => new AwgXmlItem
-    {
-        Name = m.Attribute("Name")?.Value,
-        ScpiValue = m.Attribute("ScpiValue")?.Value,
-        Description = m.Attribute("Description")?.Value
-    }).ToList() ?? new List<AwgXmlItem>();
-
-            def.BurstSources = node.Element("BurstSources")?.Elements("Source")
-                .Select(s => new AwgXmlItem
-                {
-                    Name = s.Attribute("Name")?.Value,
-                    ScpiValue = s.Attribute("ScpiValue")?.Value,
-                    Description = s.Attribute("Description")?.Value
-                }).ToList() ?? new List<AwgXmlItem>();
-
-
-            // ── Sweep Spacings (Linear, Log, etc.) ──────────────────────────────────
-            def.SweepSpacings = node.Element("SweepSpacings")?
-                .Elements("Mode")
-                .Select(m => new AwgXmlItem
-                {
-                    Name = m.Attribute("Name")?.Value,
-                    ScpiValue = m.Attribute("ScpiValue")?.Value,
-                    Description = m.Attribute("Description")?.Value
-                }).ToList() ?? new List<AwgXmlItem>();
-
-            // ── Trigger Sources (Immediate, External, Bus, etc.) ─────────────────────
-            def.TriggerSources = node.Element("TriggerSources")?
-                .Elements("Source")
-                .Select(s => new AwgXmlItem
-                {
-                    Name = s.Attribute("Name")?.Value,
-                    ScpiValue = s.Attribute("ScpiValue")?.Value,
-                    Description = s.Attribute("Description")?.Value
-                }).ToList() ?? new List<AwgXmlItem>();
-
-            // ── Modulation Sources (Both, External)
-            def.AmModulationSources = node.Element("AmModulationSources")?
-                .Elements("Source")
-                .Select(s => new AwgXmlItem
-                {
-                    Name = s.Attribute("Name")?.Value,
-                    ScpiValue = s.Attribute("ScpiValue")?.Value
-                }).ToList() ?? new List<AwgXmlItem>();
-
-            // ── Modulation Sources (Both, External)
-            def.FmModulationSources = node.Element("FmModulationSources")?
-                .Elements("Source")
-                .Select(s => new AwgXmlItem
-                {
-                    Name = s.Attribute("Name")?.Value,
-                    ScpiValue = s.Attribute("ScpiValue")?.Value
-                }).ToList() ?? new List<AwgXmlItem>();
-
-
-            // ── Modulation Sources (Internal, External)
-            def.FskModulationSources = node.Element("FskModulationSources")?
-                .Elements("Source")
-                .Select(s => new AwgXmlItem
-                {
-                    Name = s.Attribute("Name")?.Value,
-                    ScpiValue = s.Attribute("ScpiValue")?.Value
-                }).ToList() ?? new List<AwgXmlItem>();
-
-
-            // Parse Polarities
-            def.Polarities = node.Element("Polarities")?
-                .Elements("Polarity")
-                .Select(s => new AwgXmlItem
-                {
-                    Name = s.Attribute("Name")?.Value,
-                    ScpiValue = s.Attribute("ScpiValue")?.Value
-                }).ToList() ?? new List<AwgXmlItem>();
+            // Selectable lists (Name = what the step shows, Alias = what the TapPlan stores)
+            def.AmInternalFunctions = ParseItems(node, "AM_Internal_Functions", "Function");
+            def.FmInternalFunctions = ParseItems(node, "FM_Internal_Functions", "Function");
+            def.OutputLoad = ParseItems(node, "OutputLoads", "Load");
+            def.BurstModes = ParseItems(node, "BurstModes", "Mode");
+            def.BurstSources = ParseItems(node, "BurstSources", "Source");
+            def.SweepSpacings = ParseItems(node, "SweepSpacings", "Mode");       // Linear, Log, etc.
+            def.TriggerSources = ParseItems(node, "TriggerSources", "Source");   // Immediate, External, Bus, etc.
+            def.AmModulationSources = ParseItems(node, "AmModulationSources", "Source");
+            def.FmModulationSources = ParseItems(node, "FmModulationSources", "Source");
+            def.FskModulationSources = ParseItems(node, "FskModulationSources", "Source");
+            def.Polarities = ParseItems(node, "Polarities", "Polarity");
 
             // Commands
             def.Commands = node.Element("Commands")?.Elements("Command")
                 .Select(c => new AwgCommand
                 {
                     Name = c.Attribute("Name")?.Value,
+                    Alias = AliasOf(c),
                     Scpi = c.Attribute("Scpi")?.Value,
                     Description = c.Attribute("Description")?.Value
                 }).ToList() ?? new List<AwgCommand>();
@@ -409,6 +342,7 @@ Description = f.Attribute("Description")?.Value
                 .Select(c => new AwgParamCommand
                 {
                     Name = c.Attribute("Name")?.Value,
+                    Alias = AliasOf(c),
                     Scpi = c.Attribute("Scpi")?.Value,
                     Description = c.Attribute("Description")?.Value,
                     ParamLabel = c.Attribute("ParamLabel")?.Value ?? "Value",
@@ -420,10 +354,10 @@ Description = f.Attribute("Description")?.Value
                 .Select(q => new AwgQuery
                 {
                     Name = q.Attribute("Name")?.Value,
+                    Alias = AliasOf(q),
                     Scpi = q.Attribute("Scpi")?.Value,
                     Description = q.Attribute("Description")?.Value
                 }).ToList() ?? new List<AwgQuery>();
-
 
             return def;
         }
@@ -434,6 +368,68 @@ Description = f.Attribute("Description")?.Value
 
         public static AwgDefinition GetDefinition(string model) =>
             (!string.IsNullOrEmpty(model) && _cache.TryGetValue(model, out var def)) ? def : null;
+
+        // ── Alias lookups ──────────────────────────────────────────────────────
+        // The test steps SHOW the labels of the AWG currently assigned, but only the Alias is stored
+        // in the TapPlan. Lookups accept an Alias first, then (for old TapPlans) the instrument Name.
+
+        public static AwgXmlItem FindItem(IEnumerable<AwgXmlItem> items, string key)
+        {
+            if (items == null || string.IsNullOrEmpty(key)) return null;
+            return items.FirstOrDefault(i => i.Alias == key) ?? items.FirstOrDefault(i => i.Name == key);
+        }
+
+        public static AwgWaveform FindWaveform(AwgDefinition def, string key)
+        {
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.Waveforms.FirstOrDefault(w => w.Alias == key) ?? def.Waveforms.FirstOrDefault(w => w.Name == key);
+        }
+
+        // "SCPI — Description" was the stored format before aliases existed: keep old TapPlans readable.
+        private static string StripLegacy(string key) =>
+            key != null && key.Contains(" — ")
+                ? key.Split(new[] { " — " }, StringSplitOptions.None)[0].Trim()
+                : key?.Trim();
+
+        public static AwgCommand FindCommand(AwgDefinition def, string key)
+        {
+            key = StripLegacy(key);
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.Commands.FirstOrDefault(c => c.Alias == key)
+                ?? def.Commands.FirstOrDefault(c => c.Name == key)
+                ?? def.Commands.FirstOrDefault(c => c.Scpi == key);
+        }
+
+        public static AwgParamCommand FindParamCommand(AwgDefinition def, string key)
+        {
+            key = StripLegacy(key);
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.CommandsWithParam.FirstOrDefault(c => c.Alias == key)
+                ?? def.CommandsWithParam.FirstOrDefault(c => c.Name == key);
+        }
+
+        public static AwgQuery FindQuery(AwgDefinition def, string key)
+        {
+            key = StripLegacy(key);
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.Queries.FirstOrDefault(q => q.Alias == key)
+                ?? def.Queries.FirstOrDefault(q => q.Name == key)
+                ?? def.Queries.FirstOrDefault(q => q.Scpi == key);
+        }
+
+        // Labels shown in the editor for commands / queries
+        public static string CommandLabel(AwgCommand c) => $"{c.Scpi} — {c.Description}";
+        public static string ParamCommandLabel(AwgParamCommand c) => $"{c.Name} — {c.Description}";
+        public static string QueryLabel(AwgQuery q) => $"{q.Scpi} — {q.Description}";
+
+        /// <summary>Label picked in the editor -> alias to store. Unknown text is kept as is (treated as an alias).</summary>
+        public static string ToAlias<T>(IEnumerable<T> items, Func<T, string> label, Func<T, string> alias, string value)
+            where T : class
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            var item = items?.FirstOrDefault(i => label(i) == value);
+            return item != null ? alias(item) : value;
+        }
 
         public static List<AwgWaveform> GetWaveforms(string model) =>
             GetDefinition(model)?.Waveforms ?? new List<AwgWaveform>();

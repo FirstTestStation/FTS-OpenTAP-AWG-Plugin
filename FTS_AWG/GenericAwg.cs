@@ -139,14 +139,36 @@ namespace FTS_AWG
         }
         #endregion
 
+        #region Channels
+
+        /// <summary>Number of output channels of the selected model (XML ChannelCount, 1 if absent).</summary>
+        public int GetChannelCount() =>
+            Math.Max(1, AwgScpiRepository.GetDefinition(Model)?.CommonCommands.ChannelCount ?? 1);
+
+        /// <summary>Number of channels supporting AM/FM/FSK/Sweep/Burst (XML ModChannelCount, same as ChannelCount if absent).</summary>
+        public int GetModChannelCount()
+        {
+            int n = AwgScpiRepository.GetDefinition(Model)?.CommonCommands.ModChannelCount ?? 0;
+            return n > 0 ? Math.Min(n, GetChannelCount()) : GetChannelCount();
+        }
+
+        /// <summary>Replaces {Channel} in a SCPI template. Templates without {Channel} are returned unchanged.</summary>
+        public static string ApplyChannel(string template, int channel) =>
+            string.IsNullOrEmpty(template) ? template : template.Replace("{Channel}", channel.ToString(CultureInfo.InvariantCulture));
+
+        #endregion
+
         #region Execution helpers
 
         /// <summary>
         /// Sends a command and queries back to validate the instrument accepted it.
         /// Uses tolerance from XML for numeric comparisons.
         /// </summary>
-        public bool ScpiCommandValidated(string setCommand, string validateQuery, string expectedValue)
+        public bool ScpiCommandValidated(string setCommand, string validateQuery, string expectedValue, int channel = 1)
         {
+            setCommand = ApplyChannel(setCommand, channel);
+            validateQuery = ApplyChannel(validateQuery, channel);
+
             if (string.IsNullOrEmpty(setCommand)) return true;
 
             ExecuteCommand(setCommand, expectQuery: false);
@@ -174,8 +196,9 @@ namespace FTS_AWG
 
      
 
-        public string ExecuteCommand(string command, bool expectQuery = false)
+        public string ExecuteCommand(string command, bool expectQuery = false, int channel = 1)
         {
+            command = ApplyChannel(command, channel);
             string response = null;
 
             if (expectQuery)

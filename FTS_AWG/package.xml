@@ -23,34 +23,14 @@
     </File>
 
     <!-- Instrument XML definitions -->
-    <File Path="Packages/FTS_AWG/AwgModels/Keysight_33120A.xml"
-          SourcePath="Packages/FTS_AWG/AwgModels/Keysight_33120A.xml" />
+    <File Path="Packages/FTS_AWG/AwgModels/*.xml" />
 
-    <!-- Validation TapPlan -->
-    <File Path="Packages/FTS_AWG/Validation/Keysight_33120A_Validation.TapPlan"
-          SourcePath="Packages/FTS_AWG/Validation/Keysight_33120A_Validation.TapPlan" />
+    <!-- All validation files: TapPlans, TapSettings, ARB waveforms (CSV/BIN), README -->
+    <File Path="Packages/FTS_AWG/Validation/*.*" />
 
-    <!-- Validation ARB waveform files — ASCII CSV -->
-    <File Path="Packages/FTS_AWG/Validation/arb_sine_32pt.csv"
-          SourcePath="Packages/FTS_AWG/Validation/arb_sine_32pt.csv" />
-    <File Path="Packages/FTS_AWG/Validation/arb_sine_128pt.csv"
-          SourcePath="Packages/FTS_AWG/Validation/arb_sine_128pt.csv" />
-    <File Path="Packages/FTS_AWG/Validation/arb_triangle_32pt.csv"
-          SourcePath="Packages/FTS_AWG/Validation/arb_triangle_32pt.csv" />
-    <File Path="Packages/FTS_AWG/Validation/arb_square_32pt.csv"
-          SourcePath="Packages/FTS_AWG/Validation/arb_square_32pt.csv" />
+    <File Path="Packages/FTS_AWG/Validation/Logs/*.txt"
+      SourcePath="Packages/FTS_AWG/Validation/Logs/*.txt" />
 
-    <!-- Validation ARB waveform files — IEEE 488.2 Binary -->
-    <File Path="Packages/FTS_AWG/Validation/arb_sine_32pt.bin"
-          SourcePath="Packages/FTS_AWG/Validation/arb_sine_32pt.bin" />
-    <File Path="Packages/FTS_AWG/Validation/arb_triangle_32pt.bin"
-          SourcePath="Packages/FTS_AWG/Validation/arb_triangle_32pt.bin" />
-
-    <!-- Validation support files -->
-    <File Path="Packages/FTS_AWG/Validation/README.md"
-          SourcePath="Packages/FTS_AWG/Validation/README.md" />
-    <File Path="Packages/FTS_AWG/Validation/Awg.TapSettings"
-          SourcePath="Packages/FTS_AWG/Validation/Awg.TapSettings" />
 
   </Files>
 

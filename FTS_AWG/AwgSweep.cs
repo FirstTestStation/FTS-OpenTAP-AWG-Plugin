@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Xml.Serialization;
 using System.Globalization;
 
 namespace FTS_AWG
@@ -15,13 +16,16 @@ namespace FTS_AWG
 
         private GenericAwg _awg;
 
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
+
         [Display("AWG", Group: "Hardware", Order: 1)]
-        public GenericAwg Awg
+        public override GenericAwg Awg
         {
             get => _awg;
             set
             {
                 _awg = value;
+                OnPropertyChanged(nameof(IsMultiChannel));
                 _cc = null; // Reset cache
 
                 // Notifier l'interface de rafraîchir les listes et la visibilité
@@ -75,10 +79,18 @@ namespace FTS_AWG
         [Display("Enable Sweep", "Turn the frequency sweep function ON or OFF.", Group: "Setup", Order: 2)]
         public bool Enable { get; set; } = true;
 
+        [Browsable(false)] public string SweepModeAlias { get; set; } = "";
+
         [Display("Sweep Spacing", "Select how frequency points are distributed (Linear or Logarithmic).", Group: "Sweep Parameters", Order: 3)]
         [AvailableValues(nameof(AvailableSweepModes))]
         [EnabledIf(nameof(IsSweepSpacingSupported), true, HideIfDisabled = true)]
-        public string SweepMode { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string SweepMode
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.SweepSpacings, SweepModeAlias)?.Name ?? SweepModeAlias;
+            set => SweepModeAlias = AwgScpiRepository.ToAlias(GetDef()?.SweepSpacings, i => i.Name, i => i.Alias, value);
+        }
 
         [Display("Start Frequency", "The lower frequency limit where the sweep begins.", Group: "Sweep Parameters", Order: 4)]
         [Unit("Hz")]
@@ -95,23 +107,49 @@ namespace FTS_AWG
         [EnabledIf(nameof(IsSweepTimeSupported), true, HideIfDisabled = true)]
         public double SweepTime { get; set; } = 1.0;
 
+        [Browsable(false)] public string TriggerSourceAlias { get; set; } = "";
+
         [Display("Trigger Source", "The signal source that initiates the sweep (Immediate, External, or Bus).", Group: "Sweep Parameters", Order: 7)]
         [AvailableValues(nameof(AvailableTriggerSources))]
         [EnabledIf(nameof(IsTrigSourceSupported), true, HideIfDisabled = true)]
-        public string TriggerSource { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string TriggerSource
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.TriggerSources, TriggerSourceAlias)?.Name ?? TriggerSourceAlias;
+            set => TriggerSourceAlias = AwgScpiRepository.ToAlias(GetDef()?.TriggerSources, i => i.Name, i => i.Alias, value);
+        }
 
 
         #endregion
 
         #region Run
 
+        protected override ChannelScope Scope => ChannelScope.Modulation;
+
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
             if (CC == null) throw new Exception($"No definition found for model '{Awg.Model}'.");
 
             var def = AwgScpiRepository.GetDefinition(Awg.Model);
             var culture = CultureInfo.InvariantCulture;
+
+            // Resolve the aliases (stored in the TapPlan) on this AWG BEFORE sending anything
+            if (Enable)
+            {
+                string missing =
+                    (IsSweepSpacingSupported && !string.IsNullOrEmpty(SweepModeAlias) && AwgScpiRepository.FindItem(def.SweepSpacings, SweepModeAlias) == null) ? $"Sweep spacing '{SweepModeAlias}'" :
+                    (IsTrigSourceSupported && !string.IsNullOrEmpty(TriggerSourceAlias) && AwgScpiRepository.FindItem(def.TriggerSources, TriggerSourceAlias) == null) ? $"Trigger source '{TriggerSourceAlias}'" :
+                    null;
+                if (missing != null)
+                {
+                    Log.Error($"{missing} is not available on {Awg.Model}.");
+                    UpgradeVerdict(Verdict.Fail);
+                    return;
+                }
+            }
 
             // 1. Validation de base (On/Off requis pour le Sweep)
             if (string.IsNullOrEmpty(CC.SweepStatOnCommand) || string.IsNullOrEmpty(CC.SweepStatOffCommand))
@@ -122,7 +160,7 @@ namespace FTS_AWG
             }
 
             // 2. Désactivation avant configuration
-            Awg.ScpiCommandValidated(CC.SweepStatOffCommand, CC.SweepStatQuery, CC.SweepStatOff ?? "0");
+            Validated(CC.SweepStatOffCommand, CC.SweepStatQuery, CC.SweepStatOff ?? "0");
 
             if (!Enable)
             {
@@ -132,12 +170,12 @@ namespace FTS_AWG
             }
 
             // 3. Spacing (Linear/Log) - Recherche dynamique du ScpiValue
-            if (IsSweepSpacingSupported && !string.IsNullOrEmpty(SweepMode))
+            if (IsSweepSpacingSupported && !string.IsNullOrEmpty(SweepModeAlias))
             {
-                var modeDef = def.SweepSpacings.FirstOrDefault(s => s.Name == SweepMode);
+                var modeDef = AwgScpiRepository.FindItem(def.SweepSpacings, SweepModeAlias);
                 if (modeDef != null)
                 {
-                    Awg.ScpiCommandValidated(CC.SweepSpacingCommand.Replace("{Value}", modeDef.ScpiValue), CC.SweepSpacingQuery, modeDef.ScpiValue);
+                    Validated(CC.SweepSpacingCommand.Replace("{Value}", modeDef.ScpiValue), CC.SweepSpacingQuery, modeDef.ScpiValue);
                 }
             }
 
@@ -145,35 +183,35 @@ namespace FTS_AWG
             if (IsStartFreqSupported)
             {
                 string sStr = StartFrequency.ToString("F6", culture);
-                Awg.ScpiCommandValidated(CC.SweepStartFreqCommand.Replace("{Value}", sStr), CC.SweepStartFreqQuery, sStr);
+                Validated(CC.SweepStartFreqCommand.Replace("{Value}", sStr), CC.SweepStartFreqQuery, sStr);
             }
 
             // 5. Stop Frequency
             if (IsStopFreqSupported)
             {
                 string eStr = StopFrequency.ToString("F6", culture);
-                Awg.ScpiCommandValidated(CC.SweepStopFreqCommand.Replace("{Value}", eStr), CC.SweepStopFreqQuery, eStr);
+                Validated(CC.SweepStopFreqCommand.Replace("{Value}", eStr), CC.SweepStopFreqQuery, eStr);
             }
 
             // 6. Sweep Time
             if (IsSweepTimeSupported)
             {
                 string tStr = SweepTime.ToString("F6", culture);
-                Awg.ScpiCommandValidated(CC.SweepTimeCommand.Replace("{Value}", tStr), CC.SweepTimeQuery, tStr);
+                Validated(CC.SweepTimeCommand.Replace("{Value}", tStr), CC.SweepTimeQuery, tStr);
             }
 
             // 7. Trigger Source - Recherche dynamique du ScpiValue
-            if (IsTrigSourceSupported && !string.IsNullOrEmpty(TriggerSource))
+            if (IsTrigSourceSupported && !string.IsNullOrEmpty(TriggerSourceAlias))
             {
-                var trigDef = def.TriggerSources.FirstOrDefault(t => t.Name == TriggerSource);
+                var trigDef = AwgScpiRepository.FindItem(def.TriggerSources, TriggerSourceAlias);
                 if (trigDef != null)
                 {
-                    Awg.ScpiCommandValidated(CC.SweepTrigSourceCommand.Replace("{Value}", trigDef.ScpiValue), CC.SweepTrigSourceQuery, trigDef.ScpiValue);
+                    Validated(CC.SweepTrigSourceCommand.Replace("{Value}", trigDef.ScpiValue), CC.SweepTrigSourceQuery, trigDef.ScpiValue);
                 }
             }
 
             // 8. Activation Finale
-            if (!Awg.ScpiCommandValidated(CC.SweepStatOnCommand, CC.SweepStatQuery, CC.SweepStatOn ?? "1"))
+            if (!Validated(CC.SweepStatOnCommand, CC.SweepStatQuery, CC.SweepStatOn ?? "1"))
             {
                 Log.Error("Failed to enable Sweep.");
                 UpgradeVerdict(Verdict.Fail);

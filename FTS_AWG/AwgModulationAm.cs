@@ -2,6 +2,7 @@ using OpenTap;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml.Serialization;
 using System.Globalization;
 using System.ComponentModel;
 
@@ -15,13 +16,16 @@ namespace FTS_AWG
 
         private GenericAwg _awg;
 
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
+
         [Display("AWG", "Select the target Arbitrary Waveform Generator instrument.", Group: "Hardware", Order: 1)]
-        public GenericAwg Awg
+        public override GenericAwg Awg
         {
             get => _awg;
             set
             {
                 _awg = value;
+                OnPropertyChanged(nameof(IsMultiChannel));
                 _cc = null;
                 OnPropertyChanged(nameof(IsAmSourceSupported));
                 OnPropertyChanged(nameof(IsAmDepthSupported));
@@ -46,7 +50,7 @@ namespace FTS_AWG
 
         // Helper to check if currently selected source is the one labeled "Internal" in XML
         [Browsable(false)]
-        public bool IsInternalSelected => SourceName?.Equals("Internal", StringComparison.OrdinalIgnoreCase) ?? true;
+        public bool IsInternalSelected => string.IsNullOrEmpty(SourceAlias) || SourceAlias.Equals("Internal", StringComparison.OrdinalIgnoreCase);
 
         #endregion
 
@@ -55,16 +59,32 @@ namespace FTS_AWG
         [Display("Enable AM", "Toggle Amplitude Modulation state ON or OFF.", Group: "Setup", Order: 2)]
         public bool Enable { get; set; } = true;
 
+        [Browsable(false)] public string SourceAlias { get; set; } = "";
+
         [Display("Modulation Source", "Select the trigger/signal source for modulation (Internal/External).", Group: "AM Parameters", Order: 3)]
         [EnabledIf(nameof(IsAmSourceSupported), true, HideIfDisabled = true)]
         [AvailableValues(nameof(AvailableModSources))]
-        public string SourceName { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string SourceName
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.AmModulationSources, SourceAlias)?.Name ?? SourceAlias;
+            set => SourceAlias = AwgScpiRepository.ToAlias(GetDef()?.AmModulationSources, i => i.Name, i => i.Alias, value);
+        }
+
+        [Browsable(false)] public string InternalFunctionAlias { get; set; } = "";
 
         [Display("Modulation Shape", "The waveform shape used for the internal modulating signal.", Group: "AM Parameters", Order: 4)]
         [EnabledIf(nameof(IsAmIntFuncSupported), true, HideIfDisabled = true)]
         [EnabledIf(nameof(IsInternalSelected), true, HideIfDisabled = false)]
         [AvailableValues(nameof(AvailableAmFunctions))]
-        public string InternalFunctionName { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string InternalFunctionName
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.AmInternalFunctions, InternalFunctionAlias)?.Name ?? InternalFunctionAlias;
+            set => InternalFunctionAlias = AwgScpiRepository.ToAlias(GetDef()?.AmInternalFunctions, i => i.Name, i => i.Alias, value);
+        }
 
         [Display("AM Depth", "The extent of amplitude variation relative to the unmodulated carrier.", Group: "AM Parameters", Order: 5)]
         [Unit("%")]
@@ -91,13 +111,31 @@ namespace FTS_AWG
 
         #region Run
 
+        protected override ChannelScope Scope => ChannelScope.Modulation;
+
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
             var def = AwgScpiRepository.GetDefinition(Awg.Model) ?? throw new Exception("Definition not found.");
 
+            // 0. Resolve the aliases (stored in the TapPlan) on this AWG BEFORE sending anything
+            if (Enable)
+            {
+                string missing =
+                    (IsAmSourceSupported && !string.IsNullOrEmpty(SourceAlias) && AwgScpiRepository.FindItem(def.AmModulationSources, SourceAlias) == null) ? $"Modulation source '{SourceAlias}'" :
+                    (IsInternalSelected && IsAmIntFuncSupported && !string.IsNullOrEmpty(InternalFunctionAlias) && AwgScpiRepository.FindItem(def.AmInternalFunctions, InternalFunctionAlias) == null) ? $"Modulation shape '{InternalFunctionAlias}'" :
+                    null;
+                if (missing != null)
+                {
+                    Log.Error($"{missing} is not available on {Awg.Model}.");
+                    UpgradeVerdict(Verdict.Fail);
+                    return;
+                }
+            }
+
             // 1. Safety: Disable AM first
-            Awg.ScpiCommandValidated(CC.AmStatOffCommand, CC.AmStatQuery, CC.AmStatOff ?? "0");
+            Validated(CC.AmStatOffCommand, CC.AmStatQuery, CC.AmStatOff ?? "0");
 
             if (!Enable)
             {
@@ -106,12 +144,12 @@ namespace FTS_AWG
             }
 
             // 2. Configure Source from XML List
-            if (IsAmSourceSupported && !string.IsNullOrEmpty(SourceName))
+            if (IsAmSourceSupported && !string.IsNullOrEmpty(SourceAlias))
             {
-                var src = def.AmModulationSources.FirstOrDefault(s => s.Name == SourceName);
+                var src = AwgScpiRepository.FindItem(def.AmModulationSources, SourceAlias);
                 if (src != null)
                 {
-                    Awg.ScpiCommandValidated(CC.AmSourceCommand.Replace("{Value}", src.ScpiValue), CC.AmSourceQuery, src.ScpiValue);
+                    Validated(CC.AmSourceCommand.Replace("{Value}", src.ScpiValue), CC.AmSourceQuery, src.ScpiValue);
                 }
             }
 
@@ -119,30 +157,30 @@ namespace FTS_AWG
             if (IsAmDepthSupported)
             {
                 string depthStr = Depth.ToString("F2", CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(CC.AmDepthCommand.Replace("{Value}", depthStr), CC.AmDepthQuery, depthStr);
+                Validated(CC.AmDepthCommand.Replace("{Value}", depthStr), CC.AmDepthQuery, depthStr);
             }
 
             // 4. Configure Internal Parameters (Only if Source is "Internal")
             if (IsInternalSelected)
             {
                 // Shape
-                if (IsAmIntFuncSupported && !string.IsNullOrEmpty(InternalFunctionName))
+                if (IsAmIntFuncSupported && !string.IsNullOrEmpty(InternalFunctionAlias))
                 {
-                    var func = def.AmInternalFunctions.FirstOrDefault(f => f.Name == InternalFunctionName);
+                    var func = AwgScpiRepository.FindItem(def.AmInternalFunctions, InternalFunctionAlias);
                     if (func != null)
-                        Awg.ScpiCommandValidated(CC.AmIntFuncCommand.Replace("{Value}", func.ScpiValue), CC.AmIntFuncQuery, func.ScpiValue);
+                        Validated(CC.AmIntFuncCommand.Replace("{Value}", func.ScpiValue), CC.AmIntFuncQuery, func.ScpiValue);
                 }
 
                 // Internal Frequency
                 if (IsAmIntFreqSupported)
                 {
                     string freqStr = InternalFrequency.ToString("F3", CultureInfo.InvariantCulture);
-                    Awg.ScpiCommandValidated(CC.AmIntFreqCommand.Replace("{Value}", freqStr), CC.AmIntFreqQuery, freqStr);
+                    Validated(CC.AmIntFreqCommand.Replace("{Value}", freqStr), CC.AmIntFreqQuery, freqStr);
                 }
             }
 
             // 5. Final Enable
-            Awg.ScpiCommandValidated(CC.AmStatOnCommand, CC.AmStatQuery, CC.AmStatOn ?? "1");
+            Validated(CC.AmStatOnCommand, CC.AmStatQuery, CC.AmStatOn ?? "1");
             Log.Info($"AM Modulation enabled: {Depth}% depth via {SourceName}.");
             UpgradeVerdict(Verdict.Pass);
         }

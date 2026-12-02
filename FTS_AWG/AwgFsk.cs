@@ -2,6 +2,7 @@ using OpenTap;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml.Serialization;
 using System.Globalization;
 using System.ComponentModel;
 
@@ -15,13 +16,16 @@ namespace FTS_AWG
 
         private GenericAwg _awg;
 
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
+
         [Display("AWG", "Select the target Arbitrary Waveform Generator instrument.", Group: "Hardware", Order: 1)]
-        public GenericAwg Awg
+        public override GenericAwg Awg
         {
             get => _awg;
             set
             {
                 _awg = value;
+                OnPropertyChanged(nameof(IsMultiChannel));
                 _cc = null;
                 OnPropertyChanged(nameof(IsHopFreqSupported));
                 OnPropertyChanged(nameof(IsFskRateSupported));
@@ -41,8 +45,9 @@ namespace FTS_AWG
         [Browsable(false)] public bool IsFskRateSupported => !string.IsNullOrEmpty(CC?.FskRateCommand);
         [Browsable(false)] public bool IsFskSourceSupported => !string.IsNullOrEmpty(CC?.FskSourceCommand);
 
+        // Tested on the ALIAS ("Internal"), so it works whatever the label of the selected AWG
         [Browsable(false)]
-        public bool IsInternalSelected => SourceName?.Equals("Internal", StringComparison.OrdinalIgnoreCase) ?? true;
+        public bool IsInternalSelected => string.IsNullOrEmpty(SourceAlias) || SourceAlias.Equals("Internal", StringComparison.OrdinalIgnoreCase);
 
         #endregion
 
@@ -56,10 +61,18 @@ namespace FTS_AWG
         [EnabledIf(nameof(IsHopFreqSupported), true, HideIfDisabled = true)]
         public double HopFrequency { get; set; } = 1000.0;
 
+        [Browsable(false)] public string SourceAlias { get; set; } = "";
+
         [Display("Modulation Source", "Choose 'Internal' for a fixed rate or 'External' to trigger hops via a BNC input.", Group: "FSK Parameters", Order: 5)]
         [EnabledIf(nameof(IsFskSourceSupported), true, HideIfDisabled = true)]
         [AvailableValues(nameof(AvailableModSources))]
-        public string SourceName { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string SourceName
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.FskModulationSources, SourceAlias)?.Name ?? SourceAlias;
+            set => SourceAlias = AwgScpiRepository.ToAlias(GetDef()?.FskModulationSources, i => i.Name, i => i.Alias, value);
+        }
 
         [Display("FSK Rate", "The rate (frequency) at which the output toggles between carrier and hop frequency.", Group: "FSK Parameters", Order: 4)]
         [Unit("Hz")]
@@ -76,13 +89,25 @@ namespace FTS_AWG
 
         #region Run
 
+        protected override ChannelScope Scope => ChannelScope.Modulation;
+
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
             var def = AwgScpiRepository.GetDefinition(Awg.Model) ?? throw new Exception("Definition not found.");
 
+            // 0. Resolve the source alias on this AWG BEFORE sending anything
+            if (Enable && IsFskSourceSupported && !string.IsNullOrEmpty(SourceAlias)
+                && AwgScpiRepository.FindItem(def.FskModulationSources, SourceAlias) == null)
+            {
+                Log.Error($"FSK source '{SourceAlias}' is not available on {Awg.Model}.");
+                UpgradeVerdict(Verdict.Fail);
+                return;
+            }
+
             // 1. Safety: Disable FSK first
-            Awg.ScpiCommandValidated(CC.FskStatOffCommand, CC.FskStatQuery, CC.FskStatOff ?? "0");
+            Validated(CC.FskStatOffCommand, CC.FskStatQuery, CC.FskStatOff ?? "0");
 
             if (!Enable)
             {
@@ -94,16 +119,16 @@ namespace FTS_AWG
             if (IsHopFreqSupported)
             {
                 string hopStr = HopFrequency.ToString("F3", CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(CC.FskHopFreqCommand.Replace("{Value}", hopStr), CC.FskHopFreqQuery, hopStr);
+                Validated(CC.FskHopFreqCommand.Replace("{Value}", hopStr), CC.FskHopFreqQuery, hopStr);
             }
 
             // 3. Configure Source from XML List
-            if (IsFskSourceSupported && !string.IsNullOrEmpty(SourceName))
+            if (IsFskSourceSupported && !string.IsNullOrEmpty(SourceAlias))
             {
-                var src = def.FskModulationSources.FirstOrDefault(s => s.Name == SourceName);
+                var src = AwgScpiRepository.FindItem(def.FskModulationSources, SourceAlias);
                 if (src != null)
                 {
-                    Awg.ScpiCommandValidated(CC.FskSourceCommand.Replace("{Value}", src.ScpiValue), CC.FskSourceQuery, src.ScpiValue);
+                    Validated(CC.FskSourceCommand.Replace("{Value}", src.ScpiValue), CC.FskSourceQuery, src.ScpiValue);
                 }
             }
 
@@ -111,11 +136,11 @@ namespace FTS_AWG
             if (IsInternalSelected && IsFskRateSupported)
             {
                 string rateStr = FskRate.ToString("F3", CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(CC.FskRateCommand.Replace("{Value}", rateStr), CC.FskRateQuery, rateStr);
+                Validated(CC.FskRateCommand.Replace("{Value}", rateStr), CC.FskRateQuery, rateStr);
             }
 
             // 5. Final Enable
-            Awg.ScpiCommandValidated(CC.FskStatOnCommand, CC.FskStatQuery, CC.FskStatOn ?? "1");
+            Validated(CC.FskStatOnCommand, CC.FskStatQuery, CC.FskStatOn ?? "1");
             Log.Info($"FSK Modulation enabled: Hopping to {HopFrequency} Hz via {SourceName}.");
             UpgradeVerdict(Verdict.Pass);
         }

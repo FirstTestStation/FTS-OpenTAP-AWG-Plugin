@@ -18,7 +18,7 @@ namespace FTS_AWG
 
         [Display("AWG", Group: "Hardware", Order: 1,
             Description: "Reference to the Basic AWG instrument to configure.")]
-        public GenericAwg Awg { get; set; }
+        public override GenericAwg Awg { get; set; }
 
         // ── Waveform Name ─────────────────────────────────────────────────────
 
@@ -93,6 +93,8 @@ namespace FTS_AWG
         #endregion
 
         #region Run
+
+        protected override ChannelScope Scope => ChannelScope.None;
 
         public override void Run()
         {
@@ -183,7 +185,9 @@ namespace FTS_AWG
             }
 
             Log.Info($"Saving waveform to instrument memory as '{WaveformName}'.");
-            Awg.ScpiCommandValidated(copyCmd, null, null);
+            bool ok = Awg.ScpiCommandValidated(copyCmd, null, null);
+            UpgradeVerdict(ok ? Verdict.Pass : Verdict.Fail);
+
 
             // ── Step 3 — DATA:CAT? (verify catalog) ──────────────────────────
             if (VerifyCatalog && !string.IsNullOrEmpty(cc.ArbCatalogQuery))
@@ -233,6 +237,7 @@ namespace FTS_AWG
                 if (!Awg.ScpiCommandValidated(borderCmd, cc.FormatBorderQuery, borderVal))
                 {
                     Log.Error($"FORMat:BORDer failed — expected '{borderVal}'.");
+                    UpgradeVerdict(Verdict.Fail);
                     return false;
                 }
             }

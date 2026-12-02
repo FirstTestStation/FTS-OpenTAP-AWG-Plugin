@@ -11,8 +11,6 @@
     <AssemblyVersion>1.0.0</AssemblyVersion>
   </PropertyGroup>
 
-
-
   <!-- OpenTAP packaging: only create .TapPackage on Release builds -->
   <PropertyGroup>
     <OpenTapPackageDefinitionPath>package.xml</OpenTapPackageDefinitionPath>
@@ -23,71 +21,35 @@
     <CreateOpenTapPackage>true</CreateOpenTapPackage>
   </PropertyGroup>
 
-  <!-- ── Source files: copy to bin output directory ── -->
+  <!-- Source files: copy to the bin output directory.
+       Update (not Include): SDK projects already list these files as None items.
+       Any file added to AwgModels\ (*.xml) or Validation\ (TapPlans, TapSettings, CSV/BIN data, README) is picked up automatically. -->
   <ItemGroup>
-    <!-- Instrument XML definitions -->
-    <None Include="AwgModels\*.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-
-    <!-- Validation TapPlan -->
-    <None Include="Validation\*_Validation.TapPlan">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-
-    <!-- Validation ARB data files -->
-    <None Include="Validation\arb_sine_32pt.csv">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="Validation\arb_sine_128pt.csv">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="Validation\arb_triangle_32pt.csv">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="Validation\arb_square_32pt.csv">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="Validation\arb_sine_32pt.bin">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="Validation\arb_triangle_32pt.bin">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="Validation\README.md">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="Validation\Awg.TapSettings">
+    <None Update="AwgModels\*.xml;Validation\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
 
-  <!-- ── Stage files into Packages\FTS_AWG\ so package.xml SourcePaths resolve ── -->
+  <!-- Stage files into Packages\FTS_AWG\ so package.xml SourcePaths resolve -->
   <Target Name="StagePackageFiles" AfterTargets="Build">
     <ItemGroup>
       <AwgModelFiles Include="$(OutDir)AwgModels\*.xml" />
-      <ValidationFiles Include="$(OutDir)Validation\*.TapPlan" />
-      <ValidationFiles Include="$(OutDir)Validation\*.csv" />
-      <ValidationFiles Include="$(OutDir)Validation\*.bin" />
-      <ValidationFiles Include="$(OutDir)Validation\*.md" />
-      <ValidationFiles Include="$(OutDir)Validation\*.TapSettings" />
+      <ValidationFiles Include="$(OutDir)Validation\*.*" />
+      <!-- Hardware validation logs, taken straight from the project folder -->
+      <ValidationLogFiles Include="$(MSBuildProjectDirectory)\Validation\Logs\*.txt" />
     </ItemGroup>
 
     <MakeDir Directories="$(OutDir)Packages\FTS_AWG\AwgModels" />
     <MakeDir Directories="$(OutDir)Packages\FTS_AWG\Validation" />
+    <MakeDir Directories="$(OutDir)Packages\FTS_AWG\Validation\Logs" />
 
     <Copy SourceFiles="@(AwgModelFiles)" DestinationFolder="$(OutDir)Packages\FTS_AWG\AwgModels\" />
     <Copy SourceFiles="@(ValidationFiles)" DestinationFolder="$(OutDir)Packages\FTS_AWG\Validation\" />
+    <Copy SourceFiles="@(ValidationLogFiles)" DestinationFolder="$(OutDir)Packages\FTS_AWG\Validation\Logs\" />
   </Target>
 
   <ItemGroup>
     <PackageReference Include="OpenTAP" Version="9.32.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="Validation\Keysight_33120A_Validation.TapPlan">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>

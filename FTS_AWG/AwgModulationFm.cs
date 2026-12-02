@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Xml.Serialization;
 using System.ComponentModel;
 
 namespace FTS_AWG
@@ -15,13 +16,16 @@ namespace FTS_AWG
 
         private GenericAwg _awg;
 
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
+
         [Display("AWG", "Select the target Arbitrary Waveform Generator.", Group: "Hardware", Order: 1)]
-        public GenericAwg Awg
+        public override GenericAwg Awg
         {
             get => _awg;
             set
             {
                 _awg = value;
+                OnPropertyChanged(nameof(IsMultiChannel));
                 _cc = null;
                 OnPropertyChanged(nameof(IsFmSourceSupported));
                 OnPropertyChanged(nameof(IsFmDeviationSupported));
@@ -45,7 +49,7 @@ namespace FTS_AWG
         [Browsable(false)] public bool IsFmIntFuncSupported => !string.IsNullOrEmpty(CC?.FmIntFuncCommand);
 
         [Browsable(false)]
-        public bool IsInternalSelected => SourceName?.Equals("Internal", StringComparison.OrdinalIgnoreCase) ?? true;
+        public bool IsInternalSelected => string.IsNullOrEmpty(SourceAlias) || SourceAlias.Equals("Internal", StringComparison.OrdinalIgnoreCase);
 
         #endregion
 
@@ -54,16 +58,32 @@ namespace FTS_AWG
         [Display("Enable FM", "Toggle Frequency Modulation state ON or OFF.", Group: "Setup", Order: 2)]
         public bool Enable { get; set; } = true;
 
+        [Browsable(false)] public string SourceAlias { get; set; } = "";
+
         [Display("Modulation Source", "Choose 'Internal' for the built-in oscillator or 'External' for the BNC input.", Group: "FM Parameters", Order: 3)]
         [EnabledIf(nameof(IsFmSourceSupported), true, HideIfDisabled = true)]
         [AvailableValues(nameof(AvailableModSources))]
-        public string SourceName { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string SourceName
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.FmModulationSources, SourceAlias)?.Name ?? SourceAlias;
+            set => SourceAlias = AwgScpiRepository.ToAlias(GetDef()?.FmModulationSources, i => i.Name, i => i.Alias, value);
+        }
+
+        [Browsable(false)] public string InternalFunctionAlias { get; set; } = "";
 
         [Display("Modulation Shape", "The waveform shape of the internal modulating signal (e.g., Sine, Square).", Group: "FM Parameters", Order: 4)]
         [EnabledIf(nameof(IsFmIntFuncSupported), true, HideIfDisabled = true)]
         [EnabledIf(nameof(IsInternalSelected), true, HideIfDisabled = false)]
         [AvailableValues(nameof(AvailableFmFunctions))]
-        public string InternalFunctionName { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string InternalFunctionName
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.FmInternalFunctions, InternalFunctionAlias)?.Name ?? InternalFunctionAlias;
+            set => InternalFunctionAlias = AwgScpiRepository.ToAlias(GetDef()?.FmInternalFunctions, i => i.Name, i => i.Alias, value);
+        }
 
         [Display("Frequency Deviation", "The maximum peak frequency shift from the carrier frequency.", Group: "FM Parameters", Order: 5)]
         [Unit("Hz")]
@@ -90,13 +110,31 @@ namespace FTS_AWG
 
         #region Run
 
+        protected override ChannelScope Scope => ChannelScope.Modulation;
+
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
             var def = AwgScpiRepository.GetDefinition(Awg.Model) ?? throw new Exception("Definition not found.");
 
+            // 0. Resolve the aliases (stored in the TapPlan) on this AWG BEFORE sending anything
+            if (Enable)
+            {
+                string missing =
+                    (IsFmSourceSupported && !string.IsNullOrEmpty(SourceAlias) && AwgScpiRepository.FindItem(def.FmModulationSources, SourceAlias) == null) ? $"Modulation source '{SourceAlias}'" :
+                    (IsInternalSelected && IsFmIntFuncSupported && !string.IsNullOrEmpty(InternalFunctionAlias) && AwgScpiRepository.FindItem(def.FmInternalFunctions, InternalFunctionAlias) == null) ? $"Modulation shape '{InternalFunctionAlias}'" :
+                    null;
+                if (missing != null)
+                {
+                    Log.Error($"{missing} is not available on {Awg.Model}.");
+                    UpgradeVerdict(Verdict.Fail);
+                    return;
+                }
+            }
+
             // 1. Safety: Disable FM first 
-            Awg.ScpiCommandValidated(CC.FmStatOffCommand, CC.FmStatQuery, CC.FmStatOff ?? "0");
+            Validated(CC.FmStatOffCommand, CC.FmStatQuery, CC.FmStatOff ?? "0");
 
             if (!Enable)
             {
@@ -105,12 +143,12 @@ namespace FTS_AWG
             }
 
             // 2. Configure Source from XML
-            if (IsFmSourceSupported && !string.IsNullOrEmpty(SourceName))
+            if (IsFmSourceSupported && !string.IsNullOrEmpty(SourceAlias))
             {
-                var src = def.FmModulationSources.FirstOrDefault(s => s.Name == SourceName);
+                var src = AwgScpiRepository.FindItem(def.FmModulationSources, SourceAlias);
                 if (src != null)
                 {
-                    Awg.ScpiCommandValidated(CC.FmSourceCommand.Replace("{Value}", src.ScpiValue), CC.FmSourceQuery, src.ScpiValue);
+                    Validated(CC.FmSourceCommand.Replace("{Value}", src.ScpiValue), CC.FmSourceQuery, src.ScpiValue);
                 }
             }
 
@@ -118,30 +156,30 @@ namespace FTS_AWG
             if (IsFmDeviationSupported)
             {
                 string devStr = Deviation.ToString("F3", CultureInfo.InvariantCulture);
-                Awg.ScpiCommandValidated(CC.FmDeviationCommand.Replace("{Value}", devStr), CC.FmDeviationQuery, devStr);
+                Validated(CC.FmDeviationCommand.Replace("{Value}", devStr), CC.FmDeviationQuery, devStr);
             }
 
             // 4. Internal Modulation Settings
             if (IsInternalSelected)
             {
                 // Shape
-                if (IsFmIntFuncSupported && !string.IsNullOrEmpty(InternalFunctionName))
+                if (IsFmIntFuncSupported && !string.IsNullOrEmpty(InternalFunctionAlias))
                 {
-                    var func = def.FmInternalFunctions.FirstOrDefault(f => f.Name == InternalFunctionName);
+                    var func = AwgScpiRepository.FindItem(def.FmInternalFunctions, InternalFunctionAlias);
                     if (func != null)
-                        Awg.ScpiCommandValidated(CC.FmIntFuncCommand.Replace("{Value}", func.ScpiValue), CC.FmIntFuncQuery, func.ScpiValue);
+                        Validated(CC.FmIntFuncCommand.Replace("{Value}", func.ScpiValue), CC.FmIntFuncQuery, func.ScpiValue);
                 }
 
                 // Internal Frequency
                 if (IsFmIntFreqSupported)
                 {
                     string freqStr = InternalFrequency.ToString("F3", CultureInfo.InvariantCulture);
-                    Awg.ScpiCommandValidated(CC.FmIntFreqCommand.Replace("{Value}", freqStr), CC.FmIntFreqQuery, freqStr);
+                    Validated(CC.FmIntFreqCommand.Replace("{Value}", freqStr), CC.FmIntFreqQuery, freqStr);
                 }
             }
 
             // 5. Final Enable
-            Awg.ScpiCommandValidated(CC.FmStatOnCommand, CC.FmStatQuery, CC.FmStatOn ?? "1");
+            Validated(CC.FmStatOnCommand, CC.FmStatQuery, CC.FmStatOn ?? "1");
             Log.Info($"FM Modulation enabled: {Deviation} Hz deviation via {SourceName}.");
             UpgradeVerdict(Verdict.Pass);
         }

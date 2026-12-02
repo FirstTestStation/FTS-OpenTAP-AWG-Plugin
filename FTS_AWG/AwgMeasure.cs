@@ -15,7 +15,7 @@ namespace FTS_AWG
 
         [Display("AWG", Group: "Hardware", Order: 1,
             Description: "Reference to the Basic AWG instrument to read from.")]
-        public GenericAwg Awg { get; set; }
+        public override GenericAwg Awg { get; set; }
 
         [Display("Measure", Group: "Hardware", Order: 2,
             Description: "Select which parameter to read back from the instrument.")]
@@ -45,6 +45,7 @@ namespace FTS_AWG
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
 
             var def = AwgScpiRepository.GetDefinition(Awg.Model)
                 ?? throw new Exception($"No definition found for model '{Awg.Model}'.");
@@ -79,7 +80,7 @@ namespace FTS_AWG
                 return;
             }
 
-            string raw = Awg.ExecuteCommand(query, expectQuery: true);
+            string raw = Exec(query, expectQuery: true);
 
             if (string.IsNullOrWhiteSpace(raw))
             {

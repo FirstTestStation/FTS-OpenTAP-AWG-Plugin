@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Xml.Serialization;
 
 namespace FTS_AWG
 {
@@ -15,21 +16,46 @@ namespace FTS_AWG
 
         [Display("AWG", Group: "Resources", Order: 1,
             Description: "Reference to the Basic AWG instrument to query.")]
-        public GenericAwg Awg { get; set; }
+        public override GenericAwg Awg { get; set; }
+
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
+
+        // Stored in the TapPlan: AWG-independent alias (hidden)
+        [Browsable(false)]
+        public string QueryAlias { get; set; } = "";
 
         [Display("Predefined Query", Group: "Command", Order: 2.1,
-            Description: "Select a predefined query from the instrument XML definition. Auto-fills the SCPI Query field.")]
+            Description: "Select a predefined query of the selected AWG. Only its alias is saved in the TapPlan.")]
         [AvailableValues(nameof(AvailableQueries))]
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
         public string SelectedQuery
         {
-            get => _selectedQuery;
-            set { _selectedQuery = value; SyncQueryFromSelection(); }
+            get
+            {
+                var q = AwgScpiRepository.FindQuery(GetDef(), QueryAlias);
+                return q != null ? AwgScpiRepository.QueryLabel(q) : QueryAlias;
+            }
+            set => QueryAlias = AwgScpiRepository.ToAlias(GetDef()?.Queries, AwgScpiRepository.QueryLabel, q => q.Alias, value);
         }
-        private string _selectedQuery = "";
 
-        [Display("SCPI Query", Group: "Command", Order: 2.2,
-            Description: "The SCPI query to send. Auto-filled from predefined selection, or enter a custom query.")]
+        [Display("Custom SCPI Query", Group: "Command", Order: 2.2,
+            Description: "Raw SCPI query (NOT portable between AWGs). Used only when no predefined query is selected.")]
+        [EnabledIf(nameof(NoAliasSelected), true)]
         public string ScpiQuery { get; set; } = "";
+
+        [Display("Actual SCPI", Group: "Command", Order: 2.3,
+            Description: "SCPI that will really be sent to the selected AWG (read-only).")]
+        [Browsable(true)]
+        [XmlIgnore]
+        public string ActualScpi
+        {
+            get
+            {
+                if (Awg == null) return "";
+                return ResolveQuery(out string query, out string error) ? WithChannel(query) : error;
+            }
+        }
 
         [Display("Check Response?", Group: "Verdict Logic", Order: 3.1,
             Description: "Enable to compare the response against an expected substring and set the step verdict.")]
@@ -53,33 +79,43 @@ namespace FTS_AWG
         {
             get
             {
-                var list    = new List<string> { "" };
-                var queries = AwgScpiRepository.GetDefinition(Awg?.Model)?.Queries;
-                if (queries != null)
-                    list.AddRange(queries.Select(q => $"{q.Scpi} — {q.Description}"));
-                return list;
+                var list = new List<string> { "" };
+                var queries = GetDef()?.Queries;
+                if (queries != null) list.AddRange(queries.Select(AwgScpiRepository.QueryLabel));
+                return list.Distinct();
             }
         }
+
+        [Browsable(false)]
+        public bool NoAliasSelected => string.IsNullOrWhiteSpace(QueryAlias);
         #endregion
 
         #region Run
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
 
-            if (string.IsNullOrWhiteSpace(ScpiQuery))
+            // Resolve alias -> SCPI of the AWG currently assigned
+            if (!ResolveQuery(out string scpiQuery, out string error))
+            {
+                Log.Error(error);
+                UpgradeVerdict(Verdict.Fail);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(scpiQuery))
             {
                 Log.Warning("No query specified — step skipped.");
                 return;
             }
 
-            string raw = Awg.ExecuteCommand(ScpiQuery, expectQuery: true) ?? "";
+            string raw = Exec(scpiQuery, expectQuery: true) ?? "";
             Response = raw.Trim();
             Log.Info($"AWG Response: '{Response}'");
 
             if (CheckResponse)
             {
-  
                 double tolerance = AwgScpiRepository.GetDefinition(Awg?.Model)?.CommonCommands.ValidationTolerance ?? 0.001;
                 bool isMatch = ScpiHelper.ValuesMatch(Expected, Response, tolerance);
 
@@ -91,7 +127,8 @@ namespace FTS_AWG
                 else
                     Log.Error($"VERDICT FAIL: Comparison failed — Expected: '{Expected}' | Received: '{Response}'");
 
-                PublishString(ScpiQuery, Response, Expected, "numcmp", verdict);
+                // Alias in the result file so results are identical whatever the AWG
+                PublishString(string.IsNullOrWhiteSpace(QueryAlias) ? scpiQuery : QueryAlias, Response, Expected, "numcmp", verdict);
             }
             else
             {
@@ -101,34 +138,21 @@ namespace FTS_AWG
         #endregion
 
         #region Private helpers
-    
 
-        private string ExtractFirstField(string input)
+        // Alias > custom query
+        private bool ResolveQuery(out string query, out string error)
         {
-            if (string.IsNullOrWhiteSpace(input))
-                return input;
+            query = ScpiQuery?.Trim() ?? ""; error = null;
+            if (string.IsNullOrWhiteSpace(QueryAlias)) return true;
 
-            // Split only once (important for messages containing commas)
-            var parts = input.Split(new[] { ',' }, 2);
-
-            return parts[0].Trim();
-        }
-
-        #endregion
-
-        #region Private helpers
-        private void SyncQueryFromSelection()
-        {
-            if (string.IsNullOrWhiteSpace(SelectedQuery)) return;
-            var def = AwgScpiRepository.GetDefinition(Awg?.Model);
-            if (def?.Queries == null) return;
-
-            string scpi  = SelectedQuery.Contains(" — ")
-                ? SelectedQuery.Split(new[] { " — " }, StringSplitOptions.None)[0].Trim()
-                : SelectedQuery.Trim();
-
-            var match = def.Queries.FirstOrDefault(q => q.Scpi == scpi);
-            if (match != null) ScpiQuery = match.Scpi;
+            var q = AwgScpiRepository.FindQuery(GetDef(), QueryAlias);
+            if (q == null)
+            {
+                error = $"Query alias '{QueryAlias}' is not available on {Awg?.Model}.";
+                return false;
+            }
+            query = q.Scpi?.Trim() ?? "";
+            return true;
         }
         #endregion
     }

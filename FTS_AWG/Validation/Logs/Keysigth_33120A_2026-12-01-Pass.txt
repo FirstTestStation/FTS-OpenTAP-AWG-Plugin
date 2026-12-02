@@ -1,0 +1,1228 @@
+00:00:00.000000 ; TestPlan       ; Information ; Starting TestPlan 'Keysight_33120A_Validation_[Verified].TapPlan' on 12/01/2026 11:13:39, 78 of 78 TestSteps enabled.
+00:00:00.001553 ; AWG            ; Debug       ; Connecting to 'AWGh'
+00:00:00.001595 ; Log            ; Information ; Resource "Log" opened. [45.5 us]
+00:00:00.005182 ; TestPlan       ; Debug       ; Saved Test Plan XML [4.88 ms]
+00:00:00.121689 ; Usage Statistics ; Information ; Resource "Usage Statistics" opened. [120 ms]
+00:00:00.370720 ; AWG            ; Debug       ; SCPI >> *IDN? [317 ms]
+00:00:00.370728 ; AWG            ; Debug       ; SCPI << HEWLETT-PACKARD,33120A,0,8.0-5.0-1.0 
+00:00:00.370735 ; AWG            ; Information ; Now connected to: HEWLETT-PACKARD,33120A,0,8.0-5.0-1.0
+00:00:00.370932 ; AWG            ; Debug       ; SCPI >> *CLS [166 us]
+00:00:00.392235 ; AWG            ; Information ; Setting AWG to Remote mode.
+00:00:00.414366 ; AWG            ; Debug       ; SCPI >> SYST:REM;*OPC? [22.1 ms]
+00:00:00.414369 ; AWG            ; Debug       ; SCPI << 1 
+00:00:00.414373 ; AWG            ; Information ; [Open] AWG '33120A' ready.
+00:00:00.414380 ; AWG            ; Information ; Resource "AWG (AWGh)" opened. [412 ms]
+00:00:00.415284 ; TestPlan       ; Debug       ; PrePlanRun Methods completed [62.0 us]
+00:00:00.415366 ; TestPlan       ; Information ; "Dialog InterconnectIO" started.
+00:00:01.915551 ; TestPlan       ; Information ; "Dialog InterconnectIO" completed with verdict 'Pass'. [1.50 s]
+00:00:01.915690 ; TestPlan       ; Information ; "1 - Instrument Identity" started.
+00:00:01.915776 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.1 - IDN Query" started.
+00:00:01.988429 ; AWG            ; Debug       ; SCPI >> *IDN? [72.5 ms]
+00:00:01.988431 ; AWG            ; Debug       ; SCPI << HEWLETT-PACKARD,33120A,0,8.0-5.0-1.0 
+00:00:01.988438 ; TestStep       ; Information ; AWG Response: 'HEWLETT-PACKARD,33120A,0,8.0-5.0-1.0'
+00:00:01.988450 ; TestStep       ; Information ; VERDICT PASS: 'HEWLETT-PACKARD,33120A,0,8.0-5.0-1.0' matches expected value '33120A'
+00:00:01.988463 ; TestStep       ; Information ; [1.1 - IDN Query] Identification = 'HEWLETT-PACKARD,33120A,0,8.0-5.0-1.0' | Expected '33120A' | Pass
+00:00:01.988607 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.1 - IDN Query" completed with verdict 'Pass'. [72.7 ms]
+00:00:01.988717 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.2 - RST Reset" started.
+00:00:01.988743 ; TestStep       ; Information ; Sending: *RST
+00:00:02.216301 ; AWG            ; Debug       ; SCPI >> *RST;*OPC? [227 ms]
+00:00:02.216309 ; AWG            ; Debug       ; SCPI << 1 
+00:00:02.216389 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.2 - RST Reset" completed with verdict 'Pass'. [227 ms]
+00:00:02.216470 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.3 - SYST ERR After Reset" started.
+00:00:02.251307 ; AWG            ; Debug       ; SCPI >> SYST:ERR? [34.7 ms]
+00:00:02.251310 ; AWG            ; Debug       ; SCPI << +0,"No error" 
+00:00:02.251315 ; TestStep       ; Information ; AWG Response: '+0,"No error"'
+00:00:02.251321 ; TestStep       ; Information ; VERDICT PASS: '+0,"No error"' matches expected value '+0'
+00:00:02.251325 ; TestStep       ; Information ; [1.3 - SYST ERR After Reset] ErrorQuery = '+0,"No error"' | Expected '+0' | Pass
+00:00:02.251421 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.3 - SYST ERR After Reset" completed with verdict 'Pass'. [34.9 ms]
+00:00:02.251468 ; TestPlan       ; Information ; "1 - Instrument Identity" completed with verdict 'Pass'. [335 ms]
+00:00:02.251506 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms" started.
+00:00:02.251583 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.1 - Sine 1kHz 1Vpp" started.
+00:00:02.314744 ; AWG            ; Debug       ; SCPI >> FUNC SIN;*OPC? [63.1 ms]
+00:00:02.314746 ; AWG            ; Debug       ; SCPI << 1 
+00:00:02.580162 ; AWG            ; Debug       ; SCPI >> FUNC? [15.2 ms]
+00:00:02.580172 ; AWG            ; Debug       ; SCPI << SIN 
+00:00:02.580187 ; AWG            ; Information ; Validation Passed for FUNC SIN
+00:00:02.653737 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [73.5 ms]
+00:00:02.653739 ; AWG            ; Debug       ; SCPI << 1 
+00:00:02.948563 ; AWG            ; Debug       ; SCPI >> FREQ? [44.7 ms]
+00:00:02.948571 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:02.948579 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:03.025723 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [77.1 ms]
+00:00:03.025726 ; AWG            ; Debug       ; SCPI << 1 
+00:00:03.307801 ; AWG            ; Debug       ; SCPI >> VOLT? [31.8 ms]
+00:00:03.307807 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:03.307816 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:03.320179 ; AWG            ; Debug       ; SCPI >> *OPC? [12.3 ms]
+00:00:03.320182 ; AWG            ; Debug       ; SCPI << 1 
+00:00:03.320263 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.1 - Sine 1kHz 1Vpp" completed with verdict 'Pass'. [1.06 s]
+00:00:03.320319 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.2 - Square 10kHz 2Vpp" started.
+00:00:03.408098 ; AWG            ; Debug       ; SCPI >> FUNC SQU;*OPC? [87.7 ms]
+00:00:03.408101 ; AWG            ; Debug       ; SCPI << 1 
+00:00:03.673705 ; AWG            ; Debug       ; SCPI >> FUNC? [15.4 ms]
+00:00:03.673711 ; AWG            ; Debug       ; SCPI << SQU 
+00:00:03.673719 ; AWG            ; Information ; Validation Passed for FUNC SQU
+00:00:03.756852 ; AWG            ; Debug       ; SCPI >> FREQ 10000;*OPC? [83.1 ms]
+00:00:03.756855 ; AWG            ; Debug       ; SCPI << 1 
+00:00:04.051799 ; AWG            ; Debug       ; SCPI >> FREQ? [44.6 ms]
+00:00:04.051812 ; AWG            ; Debug       ; SCPI << +1.00000000000E+04 
+00:00:04.051825 ; AWG            ; Information ; Validation Passed for FREQ 10000
+00:00:04.133273 ; AWG            ; Debug       ; SCPI >> VOLT 2;*OPC? [81.4 ms]
+00:00:04.133278 ; AWG            ; Debug       ; SCPI << 1 
+00:00:04.415194 ; AWG            ; Debug       ; SCPI >> VOLT? [31.8 ms]
+00:00:04.415205 ; AWG            ; Debug       ; SCPI << +2.00000E+00 
+00:00:04.415221 ; AWG            ; Information ; Validation Passed for VOLT 2
+00:00:04.427559 ; AWG            ; Debug       ; SCPI >> *OPC? [12.3 ms]
+00:00:04.427562 ; AWG            ; Debug       ; SCPI << 1 
+00:00:04.427640 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.2 - Square 10kHz 2Vpp" completed with verdict 'Pass'. [1.10 s]
+00:00:04.427716 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.3 - Triangle 500Hz 0.5Vpp +0.1V" started.
+00:00:04.575657 ; AWG            ; Debug       ; SCPI >> FUNC TRI;*OPC? [147 ms]
+00:00:04.575660 ; AWG            ; Debug       ; SCPI << 1 
+00:00:04.841211 ; AWG            ; Debug       ; SCPI >> FUNC? [15.3 ms]
+00:00:04.841218 ; AWG            ; Debug       ; SCPI << TRI 
+00:00:04.841229 ; AWG            ; Information ; Validation Passed for FUNC TRI
+00:00:04.917165 ; AWG            ; Debug       ; SCPI >> FREQ 500;*OPC? [75.9 ms]
+00:00:04.917170 ; AWG            ; Debug       ; SCPI << 1 
+00:00:05.214041 ; AWG            ; Debug       ; SCPI >> FREQ? [46.7 ms]
+00:00:05.214048 ; AWG            ; Debug       ; SCPI << +5.00000000000E+02 
+00:00:05.214060 ; AWG            ; Information ; Validation Passed for FREQ 500
+00:00:05.293177 ; AWG            ; Debug       ; SCPI >> VOLT 0.5;*OPC? [79.0 ms]
+00:00:05.293179 ; AWG            ; Debug       ; SCPI << 1 
+00:00:05.575754 ; AWG            ; Debug       ; SCPI >> VOLT? [32.1 ms]
+00:00:05.575761 ; AWG            ; Debug       ; SCPI << +5.00000E-01 
+00:00:05.575769 ; AWG            ; Information ; Validation Passed for VOLT 0.5
+00:00:05.666733 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS 0.1;*OPC? [90.9 ms]
+00:00:05.666736 ; AWG            ; Debug       ; SCPI << 1 
+00:00:05.954260 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS? [37.3 ms]
+00:00:05.954268 ; AWG            ; Debug       ; SCPI << +1.00000E-01 
+00:00:05.954278 ; AWG            ; Information ; Validation Passed for VOLT:OFFS 0.1
+00:00:05.966998 ; AWG            ; Debug       ; SCPI >> *OPC? [12.7 ms]
+00:00:05.967001 ; AWG            ; Debug       ; SCPI << 1 
+00:00:05.967094 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.3 - Triangle 500Hz 0.5Vpp +0.1V" completed with verdict 'Pass'. [1.53 s]
+00:00:05.967170 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.4 - Ramp 2kHz freq only" started.
+00:00:06.036060 ; AWG            ; Debug       ; SCPI >> FUNC RAMP;*OPC? [68.8 ms]
+00:00:06.036064 ; AWG            ; Debug       ; SCPI << 1 
+00:00:06.303181 ; AWG            ; Debug       ; SCPI >> FUNC? [16.7 ms]
+00:00:06.303190 ; AWG            ; Debug       ; SCPI << RAMP 
+00:00:06.303199 ; AWG            ; Information ; Validation Passed for FUNC RAMP
+00:00:06.377010 ; AWG            ; Debug       ; SCPI >> FREQ 2000;*OPC? [73.7 ms]
+00:00:06.377012 ; AWG            ; Debug       ; SCPI << 1 
+00:00:06.671850 ; AWG            ; Debug       ; SCPI >> FREQ? [44.6 ms]
+00:00:06.671856 ; AWG            ; Debug       ; SCPI << +2.00000000000E+03 
+00:00:06.671864 ; AWG            ; Information ; Validation Passed for FREQ 2000
+00:00:06.684542 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:06.684544 ; AWG            ; Debug       ; SCPI << 1 
+00:00:06.684639 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.4 - Ramp 2kHz freq only" completed with verdict 'Pass'. [717 ms]
+00:00:06.684710 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.5 - DC +2.5V offset" started.
+00:00:06.762805 ; AWG            ; Debug       ; SCPI >> FUNC DC;*OPC? [78.0 ms]
+00:00:06.762809 ; AWG            ; Debug       ; SCPI << 1 
+00:00:07.026849 ; AWG            ; Debug       ; SCPI >> FUNC? [13.9 ms]
+00:00:07.026855 ; AWG            ; Debug       ; SCPI << DC 
+00:00:07.026863 ; AWG            ; Information ; Validation Passed for FUNC DC
+00:00:07.112868 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS 2.5;*OPC? [85.9 ms]
+00:00:07.112870 ; AWG            ; Debug       ; SCPI << 1 
+00:00:07.400145 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS? [37.2 ms]
+00:00:07.400154 ; AWG            ; Debug       ; SCPI << +2.50000E+00 
+00:00:07.400164 ; AWG            ; Information ; Validation Passed for VOLT:OFFS 2.5
+00:00:07.412867 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:07.412870 ; AWG            ; Debug       ; SCPI << 1 
+00:00:07.412941 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.5 - DC +2.5V offset" completed with verdict 'Pass'. [728 ms]
+00:00:07.412997 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.5a - DC +0V offset" started.
+00:00:07.475624 ; AWG            ; Debug       ; SCPI >> FUNC DC;*OPC? [62.5 ms]
+00:00:07.475627 ; AWG            ; Debug       ; SCPI << 1 
+00:00:07.740530 ; AWG            ; Debug       ; SCPI >> FUNC? [13.9 ms]
+00:00:07.740538 ; AWG            ; Debug       ; SCPI << DC 
+00:00:07.740549 ; AWG            ; Information ; Validation Passed for FUNC DC
+00:00:07.821073 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS 0;*OPC? [80.5 ms]
+00:00:07.821077 ; AWG            ; Debug       ; SCPI << 1 
+00:00:08.107677 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS? [36.5 ms]
+00:00:08.107684 ; AWG            ; Debug       ; SCPI << +0.00000E+00 
+00:00:08.107696 ; AWG            ; Information ; Validation Passed for VOLT:OFFS 0
+00:00:08.120279 ; AWG            ; Debug       ; SCPI >> *OPC? [12.5 ms]
+00:00:08.120281 ; AWG            ; Debug       ; SCPI << 1 
+00:00:08.120378 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.5a - DC +0V offset" completed with verdict 'Pass'. [707 ms]
+00:00:08.120449 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.6 - Noise no params" started.
+00:00:08.463789 ; AWG            ; Debug       ; SCPI >> FUNC NOIS;*OPC? [343 ms]
+00:00:08.463796 ; AWG            ; Debug       ; SCPI << 1 
+00:00:08.731014 ; AWG            ; Debug       ; SCPI >> FUNC? [16.4 ms]
+00:00:08.731020 ; AWG            ; Debug       ; SCPI << NOIS 
+00:00:08.731028 ; AWG            ; Information ; Validation Passed for FUNC NOIS
+00:00:08.743601 ; AWG            ; Debug       ; SCPI >> *OPC? [12.5 ms]
+00:00:08.743603 ; AWG            ; Debug       ; SCPI << 1 
+00:00:08.743676 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.6 - Noise no params" completed with verdict 'Pass'. [623 ms]
+00:00:08.743732 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.7 - Sinc built-in ARB" started.
+00:00:08.977736 ; AWG            ; Debug       ; SCPI >> FUNC:USER SINC;*OPC? [233 ms]
+00:00:08.977745 ; AWG            ; Debug       ; SCPI << 1 
+00:00:09.200275 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [222 ms]
+00:00:09.200281 ; AWG            ; Debug       ; SCPI << 1 
+00:00:09.472270 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [21.5 ms]
+00:00:09.472278 ; AWG            ; Debug       ; SCPI << SINC 
+00:00:09.472287 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:09.549811 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [77.5 ms]
+00:00:09.549814 ; AWG            ; Debug       ; SCPI << 1 
+00:00:09.844522 ; AWG            ; Debug       ; SCPI >> FREQ? [44.6 ms]
+00:00:09.844530 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:09.844537 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:09.923653 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [79.1 ms]
+00:00:09.923656 ; AWG            ; Debug       ; SCPI << 1 
+00:00:10.207883 ; AWG            ; Debug       ; SCPI >> VOLT? [33.6 ms]
+00:00:10.207890 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:10.207897 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:10.273591 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS 0;*OPC? [65.6 ms]
+00:00:10.273595 ; AWG            ; Debug       ; SCPI << 1 
+00:00:10.560625 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS? [36.3 ms]
+00:00:10.560633 ; AWG            ; Debug       ; SCPI << +0.00000E+00 
+00:00:10.560642 ; AWG            ; Information ; Validation Passed for VOLT:OFFS 0
+00:00:10.573265 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:10.573271 ; AWG            ; Debug       ; SCPI << 1 
+00:00:10.573385 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.7 - Sinc built-in ARB" completed with verdict 'Pass'. [1.83 s]
+00:00:10.573459 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.8 - Neg Ramp 1kHz" started.
+00:00:11.141149 ; AWG            ; Debug       ; SCPI >> FUNC:USER NEG_RAMP;*OPC? [567 ms]
+00:00:11.141158 ; AWG            ; Debug       ; SCPI << 1 
+00:00:11.705326 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [564 ms]
+00:00:11.705333 ; AWG            ; Debug       ; SCPI << 1 
+00:00:11.982031 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [26.6 ms]
+00:00:11.982040 ; AWG            ; Debug       ; SCPI << NEG_RAMP 
+00:00:11.982053 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:12.056416 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [74.3 ms]
+00:00:12.056420 ; AWG            ; Debug       ; SCPI << 1 
+00:00:12.351147 ; AWG            ; Debug       ; SCPI >> FREQ? [44.6 ms]
+00:00:12.351155 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:12.351161 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:12.430541 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [79.3 ms]
+00:00:12.430544 ; AWG            ; Debug       ; SCPI << 1 
+00:00:12.712735 ; AWG            ; Debug       ; SCPI >> VOLT? [32.1 ms]
+00:00:12.712742 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:12.712749 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:12.725411 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:12.725414 ; AWG            ; Debug       ; SCPI << 1 
+00:00:12.725520 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.8 - Neg Ramp 1kHz" completed with verdict 'Pass'. [2.15 s]
+00:00:12.725619 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.9 - Exp Rise 1kHz" started.
+00:00:13.399176 ; AWG            ; Debug       ; SCPI >> FUNC:USER EXP_RISE;*OPC? [673 ms]
+00:00:13.399182 ; AWG            ; Debug       ; SCPI << 1 
+00:00:14.068409 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [669 ms]
+00:00:14.068415 ; AWG            ; Debug       ; SCPI << 1 
+00:00:14.345504 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [26.9 ms]
+00:00:14.345512 ; AWG            ; Debug       ; SCPI << EXP_RISE 
+00:00:14.345520 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:14.421346 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [75.8 ms]
+00:00:14.421349 ; AWG            ; Debug       ; SCPI << 1 
+00:00:14.716112 ; AWG            ; Debug       ; SCPI >> FREQ? [44.7 ms]
+00:00:14.716120 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:14.716127 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:14.779927 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [63.7 ms]
+00:00:14.779930 ; AWG            ; Debug       ; SCPI << 1 
+00:00:15.062799 ; AWG            ; Debug       ; SCPI >> VOLT? [32.3 ms]
+00:00:15.062810 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:15.062820 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:15.075430 ; AWG            ; Debug       ; SCPI >> *OPC? [12.5 ms]
+00:00:15.075442 ; AWG            ; Debug       ; SCPI << 1 
+00:00:15.075701 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.9 - Exp Rise 1kHz" completed with verdict 'Pass'. [2.35 s]
+00:00:15.075796 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.10 - Exp Fall 1kHz" started.
+00:00:15.748477 ; AWG            ; Debug       ; SCPI >> FUNC:USER EXP_FALL;*OPC? [672 ms]
+00:00:15.748484 ; AWG            ; Debug       ; SCPI << 1 
+00:00:16.417900 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [669 ms]
+00:00:16.417906 ; AWG            ; Debug       ; SCPI << 1 
+00:00:16.695229 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [26.4 ms]
+00:00:16.695237 ; AWG            ; Debug       ; SCPI << EXP_FALL 
+00:00:16.695246 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:16.771316 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [76.0 ms]
+00:00:16.771319 ; AWG            ; Debug       ; SCPI << 1 
+00:00:17.066191 ; AWG            ; Debug       ; SCPI >> FREQ? [44.5 ms]
+00:00:17.066199 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:17.066209 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:17.130356 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [64.1 ms]
+00:00:17.130360 ; AWG            ; Debug       ; SCPI << 1 
+00:00:17.413147 ; AWG            ; Debug       ; SCPI >> VOLT? [32.3 ms]
+00:00:17.413160 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:17.413172 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:17.425554 ; AWG            ; Debug       ; SCPI >> *OPC? [12.3 ms]
+00:00:17.425556 ; AWG            ; Debug       ; SCPI << 1 
+00:00:17.425645 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.10 - Exp Fall 1kHz" completed with verdict 'Pass'. [2.35 s]
+00:00:17.425707 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.11 - Cardiac built-in ARB" started.
+00:00:18.026894 ; AWG            ; Debug       ; SCPI >> FUNC:USER CARDIAC;*OPC? [601 ms]
+00:00:18.026899 ; AWG            ; Debug       ; SCPI << 1 
+00:00:18.626270 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [599 ms]
+00:00:18.626276 ; AWG            ; Debug       ; SCPI << 1 
+00:00:18.902394 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [25.3 ms]
+00:00:18.902401 ; AWG            ; Debug       ; SCPI << CARDIAC 
+00:00:18.902410 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:18.973686 ; AWG            ; Debug       ; SCPI >> FREQ 1;*OPC? [71.2 ms]
+00:00:18.973689 ; AWG            ; Debug       ; SCPI << 1 
+00:00:19.267243 ; AWG            ; Debug       ; SCPI >> FREQ? [43.4 ms]
+00:00:19.267250 ; AWG            ; Debug       ; SCPI << +1.00000000000E+00 
+00:00:19.267259 ; AWG            ; Information ; Validation Passed for FREQ 1
+00:00:19.346729 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [79.4 ms]
+00:00:19.346734 ; AWG            ; Debug       ; SCPI << 1 
+00:00:19.630503 ; AWG            ; Debug       ; SCPI >> VOLT? [33.5 ms]
+00:00:19.630511 ; AWG            ; Debug       ; SCPI << +9.99999E-01 
+00:00:19.630519 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:19.643192 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:19.643194 ; AWG            ; Debug       ; SCPI << 1 
+00:00:19.643268 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms \ 2.11 - Cardiac built-in ARB" completed with verdict 'Pass'. [2.21 s]
+00:00:19.643316 ; TestPlan       ; Information ; "2 - AWG Function Basic Waveforms" completed with verdict 'Pass'. [17.3 s]
+00:00:19.643357 ; TestPlan       ; Information ; "3 - AWG Output Control" started.
+00:00:19.643395 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.0 - Setup Sine 1kHz 1Vpp" started.
+00:00:19.831380 ; AWG            ; Debug       ; SCPI >> FUNC SIN;*OPC? [187 ms]
+00:00:19.831386 ; AWG            ; Debug       ; SCPI << 1 
+00:00:20.096947 ; AWG            ; Debug       ; SCPI >> FUNC? [15.1 ms]
+00:00:20.096954 ; AWG            ; Debug       ; SCPI << SIN 
+00:00:20.096962 ; AWG            ; Information ; Validation Passed for FUNC SIN
+00:00:20.173511 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [76.5 ms]
+00:00:20.173514 ; AWG            ; Debug       ; SCPI << 1 
+00:00:20.468468 ; AWG            ; Debug       ; SCPI >> FREQ? [44.8 ms]
+00:00:20.468478 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:20.468490 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:20.546241 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [77.7 ms]
+00:00:20.546244 ; AWG            ; Debug       ; SCPI << 1 
+00:00:20.828667 ; AWG            ; Debug       ; SCPI >> VOLT? [31.8 ms]
+00:00:20.828672 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:20.828678 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:20.841469 ; AWG            ; Debug       ; SCPI >> *OPC? [12.7 ms]
+00:00:20.841475 ; AWG            ; Debug       ; SCPI << 1 
+00:00:20.841585 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.0 - Setup Sine 1kHz 1Vpp" completed with verdict 'Pass'. [1.19 s]
+00:00:20.841708 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.1 - Load 50 Ohm" started.
+00:00:20.841832 ; TestStep       ; Information ; Output Load → 50Ω
+00:00:20.911356 ; AWG            ; Debug       ; SCPI >> OUTP:LOAD 50;*OPC? [69.5 ms]
+00:00:20.911359 ; AWG            ; Debug       ; SCPI << 1 
+00:00:21.198417 ; AWG            ; Debug       ; SCPI >> OUTP:LOAD? [36.9 ms]
+00:00:21.198424 ; AWG            ; Debug       ; SCPI << +5.00000E+01 
+00:00:21.198433 ; AWG            ; Information ; Validation Passed for OUTP:LOAD 50
+00:00:21.198508 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.1 - Load 50 Ohm" completed with verdict 'Pass'. [356 ms]
+00:00:21.198577 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.2 - Sync ON" started.
+00:00:21.198605 ; TestStep       ; Information ; Sync Output → Enable
+00:00:21.266120 ; AWG            ; Debug       ; SCPI >> OUTP:SYNC ON;*OPC? [67.4 ms]
+00:00:21.266124 ; AWG            ; Debug       ; SCPI << 1 
+00:00:21.534259 ; AWG            ; Debug       ; SCPI >> OUTP:SYNC? [17.9 ms]
+00:00:21.534269 ; AWG            ; Debug       ; SCPI << 1 
+00:00:21.534280 ; AWG            ; Information ; Validation Passed for OUTP:SYNC ON
+00:00:21.534388 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.2 - Sync ON" completed with verdict 'Pass'. [335 ms]
+00:00:21.534463 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.3 - Sync OFF" started.
+00:00:21.534498 ; TestStep       ; Information ; Sync Output → Disable
+00:00:21.603709 ; AWG            ; Debug       ; SCPI >> OUTP:SYNC OFF;*OPC? [69.1 ms]
+00:00:21.603711 ; AWG            ; Debug       ; SCPI << 1 
+00:00:21.872095 ; AWG            ; Debug       ; SCPI >> OUTP:SYNC? [17.8 ms]
+00:00:21.872102 ; AWG            ; Debug       ; SCPI << 0 
+00:00:21.872109 ; AWG            ; Information ; Validation Passed for OUTP:SYNC OFF
+00:00:21.872186 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.3 - Sync OFF" completed with verdict 'Pass'. [337 ms]
+00:00:21.872259 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.4 - Load High-Z" started.
+00:00:21.872297 ; TestStep       ; Information ; Output Load → High-Z
+00:00:21.940203 ; AWG            ; Debug       ; SCPI >> OUTP:LOAD INF;*OPC? [67.8 ms]
+00:00:21.940205 ; AWG            ; Debug       ; SCPI << 1 
+00:00:22.234792 ; AWG            ; Debug       ; SCPI >> OUTP:LOAD? [43.4 ms]
+00:00:22.234799 ; AWG            ; Debug       ; SCPI << +9.90000E+37 
+00:00:22.234814 ; AWG            ; Information ; Validation Passed for OUTP:LOAD INF
+00:00:22.234941 ; TestPlan       ; Information ; "3 - AWG Output Control \ 3.4 - Load High-Z" completed with verdict 'Pass'. [362 ms]
+00:00:22.234994 ; TestPlan       ; Information ; "3 - AWG Output Control" completed with verdict 'Pass'. [2.59 s]
+00:00:22.235041 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation" started.
+00:00:22.235089 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.0 - Setup Sine 5kHz 2Vpp +0.1V" started.
+00:00:22.298627 ; AWG            ; Debug       ; SCPI >> FUNC SIN;*OPC? [63.5 ms]
+00:00:22.298630 ; AWG            ; Debug       ; SCPI << 1 
+00:00:22.564072 ; AWG            ; Debug       ; SCPI >> FUNC? [15.2 ms]
+00:00:22.564078 ; AWG            ; Debug       ; SCPI << SIN 
+00:00:22.564086 ; AWG            ; Information ; Validation Passed for FUNC SIN
+00:00:22.638908 ; AWG            ; Debug       ; SCPI >> FREQ 5000;*OPC? [74.8 ms]
+00:00:22.638911 ; AWG            ; Debug       ; SCPI << 1 
+00:00:22.934321 ; AWG            ; Debug       ; SCPI >> FREQ? [44.7 ms]
+00:00:22.934328 ; AWG            ; Debug       ; SCPI << +5.00000000000E+03 
+00:00:22.934337 ; AWG            ; Information ; Validation Passed for FREQ 5000
+00:00:22.996242 ; AWG            ; Debug       ; SCPI >> VOLT 2;*OPC? [61.8 ms]
+00:00:22.996245 ; AWG            ; Debug       ; SCPI << 1 
+00:00:23.277847 ; AWG            ; Debug       ; SCPI >> VOLT? [31.5 ms]
+00:00:23.277854 ; AWG            ; Debug       ; SCPI << +2.00000E+00 
+00:00:23.277862 ; AWG            ; Information ; Validation Passed for VOLT 2
+00:00:23.351901 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS 0.1;*OPC? [74.0 ms]
+00:00:23.351905 ; AWG            ; Debug       ; SCPI << 1 
+00:00:23.641410 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS? [37.1 ms]
+00:00:23.641417 ; AWG            ; Debug       ; SCPI << +1.00000E-01 
+00:00:23.641424 ; AWG            ; Information ; Validation Passed for VOLT:OFFS 0.1
+00:00:23.654087 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:23.654090 ; AWG            ; Debug       ; SCPI << 1 
+00:00:23.654197 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.0 - Setup Sine 5kHz 2Vpp +0.1V" completed with verdict 'Pass'. [1.41 s]
+00:00:23.654306 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.1 - Measure Frequency 4990-5010Hz" started.
+00:00:23.698833 ; AWG            ; Debug       ; SCPI >> FREQ? [44.4 ms]
+00:00:23.698836 ; AWG            ; Debug       ; SCPI << +5.00000000000E+03 
+00:00:23.698853 ; TestStep       ; Information ; [4.1 - Measure Frequency 4990-5010Hz] Frequency = 5000 (Hz) | Limits [4990, 5010] | Pass
+00:00:23.698957 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.1 - Measure Frequency 4990-5010Hz" completed with verdict 'Pass'. [44.6 ms]
+00:00:23.699032 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.2 - Measure Amplitude 1.98-2.02Vpp" started.
+00:00:23.730854 ; AWG            ; Debug       ; SCPI >> VOLT? [31.7 ms]
+00:00:23.730857 ; AWG            ; Debug       ; SCPI << +2.00000E+00 
+00:00:23.730883 ; TestStep       ; Information ; [4.2 - Measure Amplitude 1.98-2.02Vpp] Amplitude = 2 (Vpp) | Limits [1.98, 2.02] | Pass
+00:00:23.731010 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.2 - Measure Amplitude 1.98-2.02Vpp" completed with verdict 'Pass'. [31.9 ms]
+00:00:23.731072 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.3 - Measure Offset 0.09-0.11V" started.
+00:00:23.768182 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS? [37.0 ms]
+00:00:23.768186 ; AWG            ; Debug       ; SCPI << +1.00000E-01 
+00:00:23.768212 ; TestStep       ; Information ; [4.3 - Measure Offset 0.09-0.11V] Offset = 0.1 (V) | Limits [0.09, 0.11] | Pass
+00:00:23.768348 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation \ 4.3 - Measure Offset 0.09-0.11V" completed with verdict 'Pass'. [37.2 ms]
+00:00:23.768408 ; TestPlan       ; Information ; "4 - AWG Measure Read-Back Validation" completed with verdict 'Pass'. [1.53 s]
+00:00:23.768462 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI" started.
+00:00:23.768523 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.1 - Command CLS" started.
+00:00:23.768554 ; TestStep       ; Information ; Sending: *CLS
+00:00:23.786598 ; AWG            ; Debug       ; SCPI >> *CLS;*OPC? [18.0 ms]
+00:00:23.786602 ; AWG            ; Debug       ; SCPI << 1 
+00:00:23.786718 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.1 - Command CLS" completed with verdict 'Pass'. [18.1 ms]
+00:00:23.786814 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.2 - Delete All User Waveform" started.
+00:00:23.786865 ; TestStep       ; Information ; Sending: DATA:DEL:ALL
+00:00:25.449769 ; AWG            ; Debug       ; SCPI >> DATA:DEL:ALL;*OPC? [1.66 s]
+00:00:25.449775 ; AWG            ; Debug       ; SCPI << 1 
+00:00:25.449850 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.2 - Delete All User Waveform" completed with verdict 'Pass'. [1.66 s]
+00:00:25.449905 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.3 - Set Freq param template 3kHz" started.
+00:00:25.449981 ; TestStep       ; Information ; Sending: FREQ 3000
+00:00:25.524416 ; AWG            ; Debug       ; SCPI >> FREQ 3000;*OPC? [74.3 ms]
+00:00:25.524420 ; AWG            ; Debug       ; SCPI << 1 
+00:00:25.570579 ; AWG            ; Debug       ; SCPI >> FREQ? [46.1 ms]
+00:00:25.570582 ; AWG            ; Debug       ; SCPI << +3.00000000000E+03 
+00:00:25.570594 ; TestStep       ; Information ; VERDICT PASS: 'FREQ?' returned '+3.00000000000E+03' (Matches: '3000')
+00:00:25.570601 ; TestStep       ; Information ; [5.3 - Set Freq param template 3kHz] Frequency = '+3.00000000000E+03' | Expected '3000' | Pass
+00:00:25.570710 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.3 - Set Freq param template 3kHz" completed with verdict 'Pass'. [120 ms]
+00:00:25.570771 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.4 - VOLT 1.5 custom with validation" started.
+00:00:25.570814 ; TestStep       ; Information ; Sending: VOLT 1.5
+00:00:25.635010 ; AWG            ; Debug       ; SCPI >> VOLT 1.5;*OPC? [64.1 ms]
+00:00:25.635015 ; AWG            ; Debug       ; SCPI << 1 
+00:00:25.667457 ; AWG            ; Debug       ; SCPI >> VOLT? [32.4 ms]
+00:00:25.667459 ; AWG            ; Debug       ; SCPI << +1.50000E+00 
+00:00:25.667470 ; TestStep       ; Information ; VERDICT PASS: 'VOLT?' returned '+1.50000E+00' (Matches: '1.5')
+00:00:25.667475 ; TestStep       ; Information ; [5.4 - VOLT 1.5 custom with validation] Amplitude = '+1.50000E+00' | Expected '1.5' | Pass
+00:00:25.667578 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.4 - VOLT 1.5 custom with validation" completed with verdict 'Pass'. [96.7 ms]
+00:00:25.667635 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.5 - Lock Display" started.
+00:00:25.667664 ; TestStep       ; Information ; Sending: SYST:RWL
+00:00:25.689670 ; AWG            ; Debug       ; SCPI >> SYST:RWL;*OPC? [21.9 ms]
+00:00:25.689673 ; AWG            ; Debug       ; SCPI << 1 
+00:00:25.689779 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI \ 5.5 - Lock Display" completed with verdict 'Pass'. [22.0 ms]
+00:00:25.689832 ; TestPlan       ; Information ; "5 - AWG Command Direct SCPI" completed with verdict 'Pass'. [1.92 s]
+00:00:25.689878 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries" started.
+00:00:25.689924 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.1 - FUNC no check" started.
+00:00:25.705115 ; AWG            ; Debug       ; SCPI >> FUNC? [15.1 ms]
+00:00:25.705118 ; AWG            ; Debug       ; SCPI << SIN 
+00:00:25.705123 ; TestStep       ; Information ; AWG Response: 'SIN'
+00:00:25.705200 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.1 - FUNC no check" completed with verdict 'Pass'. [15.2 ms]
+00:00:25.705254 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.2 - FREQ check 3000" started.
+00:00:25.750070 ; AWG            ; Debug       ; SCPI >> FREQ? [44.7 ms]
+00:00:25.750073 ; AWG            ; Debug       ; SCPI << +3.00000000000E+03 
+00:00:25.750078 ; TestStep       ; Information ; AWG Response: '+3.00000000000E+03'
+00:00:25.750086 ; TestStep       ; Information ; VERDICT PASS: '+3.00000000000E+03' matches expected value '3000'
+00:00:25.750097 ; TestStep       ; Information ; [6.2 - FREQ check 3000] Frequency = '+3.00000000000E+03' | Expected '3000' | Pass
+00:00:25.750214 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.2 - FREQ check 3000" completed with verdict 'Pass'. [44.9 ms]
+00:00:25.750282 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.3 - VOLT check 1.5" started.
+00:00:25.782334 ; AWG            ; Debug       ; SCPI >> VOLT? [31.9 ms]
+00:00:25.782337 ; AWG            ; Debug       ; SCPI << +1.50000E+00 
+00:00:25.782348 ; TestStep       ; Information ; AWG Response: '+1.50000E+00'
+00:00:25.782356 ; TestStep       ; Information ; VERDICT PASS: '+1.50000E+00' matches expected value '1.5'
+00:00:25.782361 ; TestStep       ; Information ; [6.3 - VOLT check 1.5] Amplitude = '+1.50000E+00' | Expected '1.5' | Pass
+00:00:25.782471 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.3 - VOLT check 1.5" completed with verdict 'Pass'. [32.1 ms]
+00:00:25.782529 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.4 - VOLT OFFS no check" started.
+00:00:25.819544 ; AWG            ; Debug       ; SCPI >> VOLT:OFFS? [36.9 ms]
+00:00:25.819548 ; AWG            ; Debug       ; SCPI << +1.00000E-01 
+00:00:25.819554 ; TestStep       ; Information ; AWG Response: '+1.00000E-01'
+00:00:25.819644 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.4 - VOLT OFFS no check" completed with verdict 'Pass'. [37.0 ms]
+00:00:25.819714 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.5 - OUTP check off" started.
+00:00:25.854357 ; AWG            ; Debug       ; SCPI >> SYST:ERR? [34.5 ms]
+00:00:25.854360 ; AWG            ; Debug       ; SCPI << +0,"No error" 
+00:00:25.854367 ; TestStep       ; Information ; AWG Response: '+0,"No error"'
+00:00:25.854380 ; TestStep       ; Information ; VERDICT PASS: '+0,"No error"' matches expected value 'No error'
+00:00:25.854386 ; TestStep       ; Information ; [6.5 - OUTP check off] ErrorQuery = '+0,"No error"' | Expected 'No error' | Pass
+00:00:25.854536 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries \ 6.5 - OUTP check off" completed with verdict 'Pass'. [34.7 ms]
+00:00:25.854601 ; TestPlan       ; Information ; "6 - AWG Query SCPI Queries" completed with verdict 'Pass'. [164 ms]
+00:00:25.854646 ; TestPlan       ; Information ; "7 - ARB Write and Execute" started.
+00:00:25.854708 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.1a- Delete All ARB Waveform" started.
+00:00:25.854737 ; TestStep       ; Information ; Sending: DATA:DEL:ALL
+00:00:27.479529 ; AWG            ; Debug       ; SCPI >> DATA:DEL:ALL;*OPC? [1.62 s]
+00:00:27.479539 ; AWG            ; Debug       ; SCPI << 1 
+00:00:27.479634 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.1a- Delete All ARB Waveform" completed with verdict 'Pass'. [1.62 s]
+00:00:27.479762 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.1b - ASCII Inline 32pt Sine SINE32" started.
+00:00:27.479807 ; TestStep       ; Information ; ARB constraints — Points: 8–16384, DAC: -2047 to 2047 (12-bit), ByteOrder: LittleEndian
+00:00:27.479809 ; TestStep       ; Information ; Checking catalog for 'SINE32'...
+00:00:27.559903 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [80.0 ms]
+00:00:27.559909 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC" 
+00:00:27.559914 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC"
+00:00:27.585605 ; AWG            ; Debug       ; SCPI >> DATA:NVOL:FREE? [25.6 ms]
+00:00:27.585608 ; AWG            ; Debug       ; SCPI << +4 
+00:00:27.585612 ; TestStep       ; Information ; ARB free memory: +4 slots available.
+00:00:27.585616 ; TestStep       ; Information ; 'SINE32' not found in catalog — proceeding with upload.
+00:00:27.585634 ; TestStep       ; Information ; Validated 32 DAC points — OK.
+00:00:27.585638 ; TestStep       ; Information ; Uploading 32 DAC points as ASCII to volatile memory.
+00:00:27.585639 ; TestStep       ; Debug       ; Command: DATA:DAC VOLATILE, 0, 399, 783, 1137, 1447, 1698, 1883, 1989, 2047, 1989, 1883, 1698, 1447, 1137, 783, 399, 0, -399, -783, -1137, -1447, -1698, -1883, -1989, -2047, -1989, -1883, -1698, -1447, -1137, -783, -399
+00:00:27.585641 ; TestStep       ; Information ; Sending 211 bytes in 4 chunks of 64 bytes, 150 ms delay...
+00:00:27.585811 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:27.585812 ; TestStep       ; Debug       ; Sent 64/211 bytes...
+00:00:27.736087 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:27.736090 ; TestStep       ; Debug       ; Sent 128/211 bytes...
+00:00:27.886306 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:27.886313 ; TestStep       ; Debug       ; Sent 192/211 bytes...
+00:00:28.036607 ; AWG            ; Debug       ; RawWrite: 19 of 19 bytes sent.
+00:00:28.036611 ; TestStep       ; Debug       ; Sent 211/211 bytes...
+00:00:28.186621 ; TestStep       ; Information ; All 211 bytes sent successfully.
+00:00:28.349203 ; AWG            ; Debug       ; SCPI >> *OPC? [12.5 ms]
+00:00:28.349211 ; AWG            ; Debug       ; SCPI << 1 
+00:00:28.349217 ; TestStep       ; Information ; *OPC? attempt 1: '1'
+00:00:28.349218 ; TestStep       ; Information ; Instrument ready — ASCII data processed successfully.
+00:00:28.349221 ; TestStep       ; Information ; Saving waveform to instrument memory as 'SINE32'.
+00:00:28.385539 ; AWG            ; Debug       ; SCPI >> DATA:COPY SINE32;*OPC? [36.3 ms]
+00:00:28.385542 ; AWG            ; Debug       ; SCPI << 1 
+00:00:28.385547 ; TestStep       ; Information ; Verifying catalog for 'SINE32'.
+00:00:28.491790 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [106 ms]
+00:00:28.491795 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINE32" 
+00:00:28.491800 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINE32"
+00:00:28.491805 ; TestStep       ; Information ; Catalog verified — 'SINE32' found.
+00:00:28.504331 ; AWG            ; Debug       ; SCPI >> *OPC? [12.5 ms]
+00:00:28.504334 ; AWG            ; Debug       ; SCPI << 1 
+00:00:28.504338 ; TestStep       ; Information ; Output ArbWaveformName = 'SINE32'
+00:00:28.504425 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.1b - ASCII Inline 32pt Sine SINE32" completed with verdict 'Pass'. [1.02 s]
+00:00:28.504497 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.1b - Activate Custom ARB SINE32" started.
+00:00:28.539190 ; AWG            ; Debug       ; SCPI >> FUNC:USER SINE32;*OPC? [34.6 ms]
+00:00:28.539193 ; AWG            ; Debug       ; SCPI << 1 
+00:00:28.632348 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [93.1 ms]
+00:00:28.632351 ; AWG            ; Debug       ; SCPI << 1 
+00:00:28.906741 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [24.3 ms]
+00:00:28.906749 ; AWG            ; Debug       ; SCPI << SINE32 
+00:00:28.906762 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:28.984351 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [77.5 ms]
+00:00:28.984354 ; AWG            ; Debug       ; SCPI << 1 
+00:00:29.279999 ; AWG            ; Debug       ; SCPI >> FREQ? [44.6 ms]
+00:00:29.280010 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:29.280021 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:29.359758 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [79.7 ms]
+00:00:29.359762 ; AWG            ; Debug       ; SCPI << 1 
+00:00:29.641952 ; AWG            ; Debug       ; SCPI >> VOLT? [32.1 ms]
+00:00:29.641963 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:29.641973 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:29.654634 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:29.654638 ; AWG            ; Debug       ; SCPI << 1 
+00:00:29.654720 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.1b - Activate Custom ARB SINE32" completed with verdict 'Pass'. [1.14 s]
+00:00:29.654797 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.2 - ASCII CSV File 128pt Sine SINE128" started.
+00:00:29.654830 ; TestStep       ; Information ; ARB constraints — Points: 8–16384, DAC: -2047 to 2047 (12-bit), ByteOrder: LittleEndian
+00:00:29.654832 ; TestStep       ; Information ; Checking catalog for 'SINE128'...
+00:00:29.761420 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [106 ms]
+00:00:29.761424 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINE32" 
+00:00:29.761428 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINE32"
+00:00:29.787376 ; AWG            ; Debug       ; SCPI >> DATA:NVOL:FREE? [25.9 ms]
+00:00:29.787380 ; AWG            ; Debug       ; SCPI << +3 
+00:00:29.787384 ; TestStep       ; Information ; ARB free memory: +3 slots available.
+00:00:29.787388 ; TestStep       ; Information ; 'SINE128' not found in catalog — proceeding with upload.
+00:00:29.787907 ; TestStep       ; Information ; Read 128 raw DAC values from: C:\Station_de_test\Github\FTS-OpenTAP-AWG-Plugin\FTS_AWG\bin\Release\Packages\FTS_AWG\Validation\arb_sine_128pt.csv
+00:00:29.787913 ; TestStep       ; Information ; Validated 128 DAC points — OK.
+00:00:29.787920 ; TestStep       ; Information ; Uploading 128 DAC points as ASCII to volatile memory.
+00:00:29.787920 ; TestStep       ; Debug       ; Command: DATA:DAC VOLATILE, 0, 100, 201, 300, 399, 497, 594, 690, 783, 875, 965, 1052, 1137, 1219, 1299, 1375, 1447, 1517, 1582, 1644, 1702, 1756, 1805, 1850, 1891, 1927, 1959, 1986, 2008, 2025, 2037, 2045, 2047, 2045, 2037, 2025, 2008, 1986, 1959, 1927, 1891, 1850, 1805, 1756, 1702, 1644, 1582, 1517, 1447, 1375, 1299, 1219, 1137, 1052, 965, 875, 783, 690, 594, 497, 399, 300, 201, 100, 0, -100, -201, -300, -399, -497, -594, -690, -783, -875, -965, -1052, -1137, -1219, -1299, -1375, -1447, -1517, -1582, -1644, -1702, -1756, -1805, -1850, -1891, -1927, -1959, -1986, -2008, -2025, -2037, -2045, -2047, -2045, -2037, -2025, -2008, -1986, -1959, -1927, -1891, -1850, -1805, -1756, -1702, -1644, -1582, -1517, -1447, -1375, -1299, -1219, -1137, -1052, -965, -875, -783, -690, -594, -497, -399, -300, -201, -100
+00:00:29.787932 ; TestStep       ; Information ; Sending 803 bytes in 13 chunks of 64 bytes, 150 ms delay...
+00:00:29.788124 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:29.788129 ; TestStep       ; Debug       ; Sent 64/803 bytes...
+00:00:29.938317 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:29.938320 ; TestStep       ; Debug       ; Sent 128/803 bytes...
+00:00:30.088930 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:30.088941 ; TestStep       ; Debug       ; Sent 192/803 bytes...
+00:00:30.239181 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:30.239186 ; TestStep       ; Debug       ; Sent 256/803 bytes...
+00:00:30.389416 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:30.389420 ; TestStep       ; Debug       ; Sent 320/803 bytes...
+00:00:30.539826 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:30.539835 ; TestStep       ; Debug       ; Sent 384/803 bytes...
+00:00:30.690097 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:30.690101 ; TestStep       ; Debug       ; Sent 448/803 bytes...
+00:00:30.840935 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:30.840942 ; TestStep       ; Debug       ; Sent 512/803 bytes...
+00:00:30.991233 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:30.991240 ; TestStep       ; Debug       ; Sent 576/803 bytes...
+00:00:31.141460 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:31.141466 ; TestStep       ; Debug       ; Sent 640/803 bytes...
+00:00:31.291687 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:31.291691 ; TestStep       ; Debug       ; Sent 704/803 bytes...
+00:00:31.441919 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:31.441923 ; TestStep       ; Debug       ; Sent 768/803 bytes...
+00:00:31.592163 ; AWG            ; Debug       ; RawWrite: 35 of 35 bytes sent.
+00:00:31.592170 ; TestStep       ; Debug       ; Sent 803/803 bytes...
+00:00:31.742187 ; TestStep       ; Information ; All 803 bytes sent successfully.
+00:00:31.905330 ; AWG            ; Debug       ; SCPI >> *OPC? [12.7 ms]
+00:00:31.905336 ; AWG            ; Debug       ; SCPI << 1 
+00:00:31.905342 ; TestStep       ; Information ; *OPC? attempt 1: '1'
+00:00:31.905343 ; TestStep       ; Information ; Instrument ready — ASCII data processed successfully.
+00:00:31.905347 ; TestStep       ; Information ; Saving waveform to instrument memory as 'SINE128'.
+00:00:31.950275 ; AWG            ; Debug       ; SCPI >> DATA:COPY SINE128;*OPC? [44.9 ms]
+00:00:31.950278 ; AWG            ; Debug       ; SCPI << 1 
+00:00:31.950283 ; TestStep       ; Information ; Verifying catalog for 'SINE128'.
+00:00:32.070088 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [119 ms]
+00:00:32.070093 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINE32","VOLATILE","SINE128" 
+00:00:32.070097 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINE32","VOLATILE","SINE128"
+00:00:32.070102 ; TestStep       ; Information ; Catalog verified — 'SINE128' found.
+00:00:32.082784 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:32.082789 ; AWG            ; Debug       ; SCPI << 1 
+00:00:32.082795 ; TestStep       ; Information ; Output ArbWaveformName = 'SINE128'
+00:00:32.082896 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.2 - ASCII CSV File 128pt Sine SINE128" completed with verdict 'Pass'. [2.42 s]
+00:00:32.082978 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.2b - Activate Custom ARB SINE128" started.
+00:00:32.164754 ; AWG            ; Debug       ; SCPI >> FUNC:USER SINE128;*OPC? [81.7 ms]
+00:00:32.164757 ; AWG            ; Debug       ; SCPI << 1 
+00:00:32.244135 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [79.3 ms]
+00:00:32.244139 ; AWG            ; Debug       ; SCPI << 1 
+00:00:32.519753 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [25.5 ms]
+00:00:32.519760 ; AWG            ; Debug       ; SCPI << SINE128 
+00:00:32.519769 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:32.597442 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [77.6 ms]
+00:00:32.597445 ; AWG            ; Debug       ; SCPI << 1 
+00:00:32.892374 ; AWG            ; Debug       ; SCPI >> FREQ? [44.9 ms]
+00:00:32.892380 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:32.892387 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:32.956567 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [64.1 ms]
+00:00:32.956569 ; AWG            ; Debug       ; SCPI << 1 
+00:00:33.238748 ; AWG            ; Debug       ; SCPI >> VOLT? [32.1 ms]
+00:00:33.238759 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:33.238770 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:33.251416 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:33.251418 ; AWG            ; Debug       ; SCPI << 1 
+00:00:33.251492 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.2b - Activate Custom ARB SINE128" completed with verdict 'Pass'. [1.16 s]
+00:00:33.251565 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3 - Binary from CSV 32pt Triangle TRI32" started.
+00:00:33.251598 ; TestStep       ; Information ; ARB constraints — Points: 8–16384, DAC: -2047 to 2047 (12-bit), ByteOrder: LittleEndian
+00:00:33.251599 ; TestStep       ; Information ; Checking catalog for 'TRI32'...
+00:00:33.371381 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [119 ms]
+00:00:33.371385 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINE32","VOLATILE","SINE128" 
+00:00:33.371388 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINE32","VOLATILE","SINE128"
+00:00:33.397571 ; AWG            ; Debug       ; SCPI >> DATA:NVOL:FREE? [26.1 ms]
+00:00:33.397575 ; AWG            ; Debug       ; SCPI << +2 
+00:00:33.397579 ; TestStep       ; Information ; ARB free memory: +2 slots available.
+00:00:33.397583 ; TestStep       ; Information ; 'TRI32' not found in catalog — proceeding with upload.
+00:00:33.398128 ; TestStep       ; Information ; Read 32 raw DAC values from: C:\Station_de_test\Github\FTS-OpenTAP-AWG-Plugin\FTS_AWG\bin\Release\Packages\FTS_AWG\Validation\arb_triangle_32pt.csv
+00:00:33.398134 ; TestStep       ; Information ; Validated 32 DAC points — OK.
+00:00:33.398140 ; TestStep       ; Information ; Uploading 32 DAC points as ASCII to volatile memory.
+00:00:33.398141 ; TestStep       ; Debug       ; Command: DATA:DAC VOLATILE, 0, 256, 512, 768, 1024, 1279, 1535, 1791, 2047, 1791, 1535, 1279, 1024, 768, 512, 256, 0, -256, -512, -768, -1024, -1279, -1535, -1791, -2047, -1791, -1535, -1279, -1024, -768, -512, -256
+00:00:33.398155 ; TestStep       ; Information ; Sending 207 bytes in 4 chunks of 64 bytes, 150 ms delay...
+00:00:33.398424 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:33.398426 ; TestStep       ; Debug       ; Sent 64/207 bytes...
+00:00:33.548649 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:33.548657 ; TestStep       ; Debug       ; Sent 128/207 bytes...
+00:00:33.698914 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:33.698918 ; TestStep       ; Debug       ; Sent 192/207 bytes...
+00:00:33.849104 ; AWG            ; Debug       ; RawWrite: 15 of 15 bytes sent.
+00:00:33.849108 ; TestStep       ; Debug       ; Sent 207/207 bytes...
+00:00:33.999187 ; TestStep       ; Information ; All 207 bytes sent successfully.
+00:00:34.161824 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:34.161830 ; AWG            ; Debug       ; SCPI << 1 
+00:00:34.161836 ; TestStep       ; Information ; *OPC? attempt 1: '1'
+00:00:34.161838 ; TestStep       ; Information ; Instrument ready — ASCII data processed successfully.
+00:00:34.161841 ; TestStep       ; Information ; Saving waveform to instrument memory as 'TRI32'.
+00:00:34.198330 ; AWG            ; Debug       ; SCPI >> DATA:COPY TRI32;*OPC? [36.4 ms]
+00:00:34.198334 ; AWG            ; Debug       ; SCPI << 1 
+00:00:34.198341 ; TestStep       ; Information ; Verifying catalog for 'TRI32'.
+00:00:34.328067 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [129 ms]
+00:00:34.328070 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINE32","SINE128","VOLATILE","TRI32" 
+00:00:34.328073 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINE32","SINE128","VOLATILE","TRI32"
+00:00:34.328077 ; TestStep       ; Information ; Catalog verified — 'TRI32' found.
+00:00:34.340478 ; AWG            ; Debug       ; SCPI >> *OPC? [12.3 ms]
+00:00:34.340481 ; AWG            ; Debug       ; SCPI << 1 
+00:00:34.340485 ; TestStep       ; Information ; Output ArbWaveformName = 'TRI32'
+00:00:34.340574 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3 - Binary from CSV 32pt Triangle TRI32" completed with verdict 'Pass'. [1.08 s]
+00:00:34.340634 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3b - Activate Custom ARB TRI32" started.
+00:00:34.417705 ; AWG            ; Debug       ; SCPI >> FUNC:USER TRI32;*OPC? [77.0 ms]
+00:00:34.417707 ; AWG            ; Debug       ; SCPI << 1 
+00:00:34.495444 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [77.7 ms]
+00:00:34.495448 ; AWG            ; Debug       ; SCPI << 1 
+00:00:34.768481 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [22.8 ms]
+00:00:34.768489 ; AWG            ; Debug       ; SCPI << TRI32 
+00:00:34.768497 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:34.847298 ; AWG            ; Debug       ; SCPI >> FREQ 500;*OPC? [78.7 ms]
+00:00:34.847302 ; AWG            ; Debug       ; SCPI << 1 
+00:00:35.144341 ; AWG            ; Debug       ; SCPI >> FREQ? [46.9 ms]
+00:00:35.144347 ; AWG            ; Debug       ; SCPI << +5.00000000000E+02 
+00:00:35.144355 ; AWG            ; Information ; Validation Passed for FREQ 500
+00:00:35.208199 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [63.8 ms]
+00:00:35.208201 ; AWG            ; Debug       ; SCPI << 1 
+00:00:35.490211 ; AWG            ; Debug       ; SCPI >> VOLT? [31.9 ms]
+00:00:35.490219 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:35.490228 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:35.503044 ; AWG            ; Debug       ; SCPI >> *OPC? [12.8 ms]
+00:00:35.503046 ; AWG            ; Debug       ; SCPI << 1 
+00:00:35.503136 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3b - Activate Custom ARB TRI32" completed with verdict 'Pass'. [1.16 s]
+00:00:35.503195 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3c-Set Function  EXP FALL" started.
+00:00:36.174936 ; AWG            ; Debug       ; SCPI >> FUNC:USER EXP_FALL;*OPC? [671 ms]
+00:00:36.174949 ; AWG            ; Debug       ; SCPI << 1 
+00:00:36.844251 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [668 ms]
+00:00:36.844258 ; AWG            ; Debug       ; SCPI << 1 
+00:00:37.121445 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [27.1 ms]
+00:00:37.121457 ; AWG            ; Debug       ; SCPI << EXP_FALL 
+00:00:37.121471 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:37.197099 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [75.6 ms]
+00:00:37.197102 ; AWG            ; Debug       ; SCPI << 1 
+00:00:37.491915 ; AWG            ; Debug       ; SCPI >> FREQ? [44.7 ms]
+00:00:37.491921 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:37.491928 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:37.555875 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [63.9 ms]
+00:00:37.555878 ; AWG            ; Debug       ; SCPI << 1 
+00:00:37.838564 ; AWG            ; Debug       ; SCPI >> VOLT? [32.1 ms]
+00:00:37.838570 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:37.838576 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:37.851016 ; AWG            ; Debug       ; SCPI >> *OPC? [12.4 ms]
+00:00:37.851019 ; AWG            ; Debug       ; SCPI << 1 
+00:00:37.851109 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3c-Set Function  EXP FALL" completed with verdict 'Pass'. [2.34 s]
+00:00:37.851183 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3d- Delete All ARB Waveform" started.
+00:00:37.851219 ; TestStep       ; Information ; Sending: DATA:DEL:ALL
+00:00:39.468512 ; AWG            ; Debug       ; SCPI >> DATA:DEL:ALL;*OPC? [1.61 s]
+00:00:39.468520 ; AWG            ; Debug       ; SCPI << 1 
+00:00:39.468618 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.3d- Delete All ARB Waveform" completed with verdict 'Pass'. [1.61 s]
+00:00:39.468686 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.4 - IEEE 488.2 bin File 32pt Sine SINEBIN" started.
+00:00:39.468722 ; TestStep       ; Information ; ARB constraints — Points: 8–16384, DAC: -2047 to 2047 (12-bit), ByteOrder: LittleEndian
+00:00:39.468723 ; TestStep       ; Information ; Checking catalog for 'SINEBIN'...
+00:00:39.549086 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [79.9 ms]
+00:00:39.549089 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC" 
+00:00:39.549092 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC"
+00:00:39.574727 ; AWG            ; Debug       ; SCPI >> DATA:NVOL:FREE? [25.6 ms]
+00:00:39.574729 ; AWG            ; Debug       ; SCPI << +4 
+00:00:39.574732 ; TestStep       ; Information ; ARB free memory: +4 slots available.
+00:00:39.574734 ; TestStep       ; Information ; 'SINEBIN' not found in catalog — proceeding with upload.
+00:00:39.574739 ; TestStep       ; Information ; Setting FORMat:BORDer SWAP for LittleEndian file.
+00:00:39.607277 ; AWG            ; Debug       ; SCPI >> FORMat:BORDer SWAP;*OPC? [32.4 ms]
+00:00:39.607280 ; AWG            ; Debug       ; SCPI << 1 
+00:00:39.883341 ; AWG            ; Debug       ; SCPI >> FORMat:BORDer? [25.7 ms]
+00:00:39.883346 ; AWG            ; Debug       ; SCPI << SWAP 
+00:00:39.883354 ; AWG            ; Information ; Validation Passed for FORMat:BORDer SWAP
+00:00:39.883732 ; TestStep       ; Information ; Loaded IEEE 488.2 binary block from file: C:\Station_de_test\Github\FTS-OpenTAP-AWG-Plugin\FTS_AWG\bin\Release\Packages\FTS_AWG\Validation\arb_sine_32pt.bin (68 bytes.
+00:00:39.883736 ; TestStep       ; Information ; Sending: DATA:DAC VOLATILE,#...<68 bytes> (18 + 68 + 1 LF = 87 bytes total).
+00:00:39.883738 ; TestStep       ; Information ; Sending 87 bytes in chunks of 64 bytes... using delay of 150 mS
+00:00:39.883887 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:39.883888 ; TestStep       ; Debug       ; Sent 64/87 bytes...
+00:00:40.034563 ; AWG            ; Debug       ; RawWrite: 23 of 23 bytes sent.
+00:00:40.034568 ; TestStep       ; Debug       ; Sent 87/87 bytes...
+00:00:40.184581 ; TestStep       ; Information ; All 87 bytes sent successfully.
+00:00:40.347616 ; AWG            ; Debug       ; SCPI >> *OPC? [12.4 ms]
+00:00:40.347624 ; AWG            ; Debug       ; SCPI << 1 
+00:00:40.347630 ; TestStep       ; Information ; *OPC? attempt 1: '1'
+00:00:40.347631 ; TestStep       ; Information ; Instrument ready — binary block processed successfully.
+00:00:40.347634 ; TestStep       ; Information ; Saving waveform to instrument memory as 'SINEBIN'.
+00:00:40.385088 ; AWG            ; Debug       ; SCPI >> DATA:COPY SINEBIN;*OPC? [37.4 ms]
+00:00:40.385093 ; AWG            ; Debug       ; SCPI << 1 
+00:00:40.385099 ; TestStep       ; Information ; Verifying catalog for 'SINEBIN'.
+00:00:40.493100 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [107 ms]
+00:00:40.493102 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINEBIN" 
+00:00:40.493105 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINEBIN"
+00:00:40.493108 ; TestStep       ; Information ; Catalog verified — 'SINEBIN' found.
+00:00:40.505848 ; AWG            ; Debug       ; SCPI >> *OPC? [12.7 ms]
+00:00:40.505852 ; AWG            ; Debug       ; SCPI << 1 
+00:00:40.505945 ; TestStep       ; Information ; Output ArbWaveformName = 'SINEBIN'
+00:00:40.506163 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.4 - IEEE 488.2 bin File 32pt Sine SINEBIN" completed with verdict 'Pass'. [1.03 s]
+00:00:40.506237 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.4b - Activate Custom ARB SINEBIN" started.
+00:00:40.586094 ; AWG            ; Debug       ; SCPI >> FUNC:USER SINEBIN;*OPC? [79.8 ms]
+00:00:40.586099 ; AWG            ; Debug       ; SCPI << 1 
+00:00:40.663552 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [77.4 ms]
+00:00:40.663554 ; AWG            ; Debug       ; SCPI << 1 
+00:00:40.940891 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [25.3 ms]
+00:00:40.940902 ; AWG            ; Debug       ; SCPI << SINEBIN 
+00:00:40.940914 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:41.018666 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [77.7 ms]
+00:00:41.018671 ; AWG            ; Debug       ; SCPI << 1 
+00:00:41.316183 ; AWG            ; Debug       ; SCPI >> FREQ? [45.0 ms]
+00:00:41.316192 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:00:41.316202 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:00:41.380442 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [64.2 ms]
+00:00:41.380445 ; AWG            ; Debug       ; SCPI << 1 
+00:00:41.663984 ; AWG            ; Debug       ; SCPI >> VOLT? [32.6 ms]
+00:00:41.664020 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:41.664044 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:00:41.680154 ; AWG            ; Debug       ; SCPI >> *OPC? [16.0 ms]
+00:00:41.680157 ; AWG            ; Debug       ; SCPI << 1 
+00:00:41.680249 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.4b - Activate Custom ARB SINEBIN" completed with verdict 'Pass'. [1.17 s]
+00:00:41.680324 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.5 - SkipIfPresent SINEBIN already present" started.
+00:00:41.680375 ; TestStep       ; Information ; ARB constraints — Points: 8–16384, DAC: -2047 to 2047 (12-bit), ByteOrder: LittleEndian
+00:00:41.680376 ; TestStep       ; Information ; Checking catalog for 'SINEBIN'...
+00:00:41.788302 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [107 ms]
+00:00:41.788307 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINEBIN" 
+00:00:41.788311 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINEBIN"
+00:00:41.788316 ; TestStep       ; Information ; 'SINEBIN' already present in catalog — upload skipped.
+00:00:41.788438 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.5 - SkipIfPresent SINEBIN already present" completed with verdict 'Pass'. [108 ms]
+00:00:41.788526 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.6 - ASCII Inline 32pt Square SQ32" started.
+00:00:41.788589 ; TestStep       ; Information ; ARB constraints — Points: 8–16384, DAC: -2047 to 2047 (12-bit), ByteOrder: LittleEndian
+00:00:41.788590 ; TestStep       ; Information ; Checking catalog for 'SQ32'...
+00:00:41.897126 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [107 ms]
+00:00:41.897129 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINEBIN" 
+00:00:41.897132 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","VOLATILE","SINEBIN"
+00:00:41.922920 ; AWG            ; Debug       ; SCPI >> DATA:NVOL:FREE? [25.7 ms]
+00:00:41.922926 ; AWG            ; Debug       ; SCPI << +3 
+00:00:41.922931 ; TestStep       ; Information ; ARB free memory: +3 slots available.
+00:00:41.922936 ; TestStep       ; Information ; 'SQ32' not found in catalog — proceeding with upload.
+00:00:41.922961 ; TestStep       ; Information ; Validated 32 DAC points — OK.
+00:00:41.922969 ; TestStep       ; Information ; Uploading 32 DAC points as ASCII to volatile memory.
+00:00:41.922970 ; TestStep       ; Debug       ; Command: DATA:DAC VOLATILE, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, 2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047, -2047
+00:00:41.922975 ; TestStep       ; Information ; Sending 226 bytes in 4 chunks of 64 bytes, 150 ms delay...
+00:00:41.923174 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:41.923178 ; TestStep       ; Debug       ; Sent 64/226 bytes...
+00:00:42.073505 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:42.073513 ; TestStep       ; Debug       ; Sent 128/226 bytes...
+00:00:42.223753 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:42.223758 ; TestStep       ; Debug       ; Sent 192/226 bytes...
+00:00:42.374041 ; AWG            ; Debug       ; RawWrite: 34 of 34 bytes sent.
+00:00:42.374047 ; TestStep       ; Debug       ; Sent 226/226 bytes...
+00:00:42.524062 ; TestStep       ; Information ; All 226 bytes sent successfully.
+00:00:42.687436 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:42.687444 ; AWG            ; Debug       ; SCPI << 1 
+00:00:42.687450 ; TestStep       ; Information ; *OPC? attempt 1: '1'
+00:00:42.687451 ; TestStep       ; Information ; Instrument ready — ASCII data processed successfully.
+00:00:42.687454 ; TestStep       ; Information ; Saving waveform to instrument memory as 'SQ32'.
+00:00:42.721659 ; AWG            ; Debug       ; SCPI >> DATA:COPY SQ32;*OPC? [34.1 ms]
+00:00:42.721662 ; AWG            ; Debug       ; SCPI << 1 
+00:00:42.721668 ; TestStep       ; Information ; Verifying catalog for 'SQ32'.
+00:00:42.838307 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [116 ms]
+00:00:42.838311 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINEBIN","VOLATILE","SQ32" 
+00:00:42.838315 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINEBIN","VOLATILE","SQ32"
+00:00:42.838319 ; TestStep       ; Information ; Catalog verified — 'SQ32' found.
+00:00:42.850829 ; AWG            ; Debug       ; SCPI >> *OPC? [12.4 ms]
+00:00:42.850832 ; AWG            ; Debug       ; SCPI << 1 
+00:00:42.850837 ; TestStep       ; Information ; Output ArbWaveformName = 'SQ32'
+00:00:42.850931 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.6 - ASCII Inline 32pt Square SQ32" completed with verdict 'Pass'. [1.06 s]
+00:00:42.850998 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.6b - Activate Custom ARB SQ32" started.
+00:00:42.927556 ; AWG            ; Debug       ; SCPI >> FUNC:USER SQ32;*OPC? [76.5 ms]
+00:00:42.927560 ; AWG            ; Debug       ; SCPI << 1 
+00:00:43.005153 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [77.5 ms]
+00:00:43.005158 ; AWG            ; Debug       ; SCPI << 1 
+00:00:43.279215 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [23.3 ms]
+00:00:43.279228 ; AWG            ; Debug       ; SCPI << SQ32 
+00:00:43.279243 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:43.357023 ; AWG            ; Debug       ; SCPI >> FREQ 2000;*OPC? [77.7 ms]
+00:00:43.357027 ; AWG            ; Debug       ; SCPI << 1 
+00:00:43.653155 ; AWG            ; Debug       ; SCPI >> FREQ? [44.9 ms]
+00:00:43.653165 ; AWG            ; Debug       ; SCPI << +2.00000000000E+03 
+00:00:43.653175 ; AWG            ; Information ; Validation Passed for FREQ 2000
+00:00:43.732391 ; AWG            ; Debug       ; SCPI >> VOLT 2;*OPC? [79.1 ms]
+00:00:43.732394 ; AWG            ; Debug       ; SCPI << 1 
+00:00:44.014583 ; AWG            ; Debug       ; SCPI >> VOLT? [32.1 ms]
+00:00:44.014593 ; AWG            ; Debug       ; SCPI << +2.00000E+00 
+00:00:44.014603 ; AWG            ; Information ; Validation Passed for VOLT 2
+00:00:44.027343 ; AWG            ; Debug       ; SCPI >> *OPC? [12.7 ms]
+00:00:44.027348 ; AWG            ; Debug       ; SCPI << 1 
+00:00:44.027453 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.6b - Activate Custom ARB SQ32" completed with verdict 'Pass'. [1.17 s]
+00:00:44.027527 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.6c - FUNC USER contains SQ32" started.
+00:00:44.049171 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [21.5 ms]
+00:00:44.049175 ; AWG            ; Debug       ; SCPI << SQ32 
+00:00:44.049182 ; TestStep       ; Information ; AWG Response: 'SQ32'
+00:00:44.049195 ; TestStep       ; Information ; VERDICT PASS: 'SQ32' matches expected value 'SQ32'
+00:00:44.049201 ; TestStep       ; Information ; [7.6c - FUNC USER contains SQ32] ArbSelected = 'SQ32' | Expected 'SQ32' | Pass
+00:00:44.049354 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.6c - FUNC USER contains SQ32" completed with verdict 'Pass'. [21.7 ms]
+00:00:44.049437 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.8 - Binary BigEndian 32pt Triangle TRIBE" started.
+00:00:44.049475 ; TestStep       ; Information ; ARB constraints — Points: 8–16384, DAC: -2047 to 2047 (12-bit), ByteOrder: BigEndian
+00:00:44.049476 ; TestStep       ; Information ; Checking catalog for 'TRIBE'...
+00:00:44.165826 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [116 ms]
+00:00:44.165829 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINEBIN","VOLATILE","SQ32" 
+00:00:44.165833 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINEBIN","VOLATILE","SQ32"
+00:00:44.191656 ; AWG            ; Debug       ; SCPI >> DATA:NVOL:FREE? [25.7 ms]
+00:00:44.191660 ; AWG            ; Debug       ; SCPI << +2 
+00:00:44.191663 ; TestStep       ; Information ; ARB free memory: +2 slots available.
+00:00:44.191668 ; TestStep       ; Information ; 'TRIBE' not found in catalog — proceeding with upload.
+00:00:44.191675 ; TestStep       ; Information ; Setting FORMat:BORDer NORM for BigEndian file.
+00:00:44.224022 ; AWG            ; Debug       ; SCPI >> FORMat:BORDer NORM;*OPC? [32.3 ms]
+00:00:44.224025 ; AWG            ; Debug       ; SCPI << 1 
+00:00:44.499826 ; AWG            ; Debug       ; SCPI >> FORMat:BORDer? [25.6 ms]
+00:00:44.499837 ; AWG            ; Debug       ; SCPI << NORM 
+00:00:44.499847 ; AWG            ; Information ; Validation Passed for FORMat:BORDer NORM
+00:00:44.500344 ; TestStep       ; Information ; Loaded IEEE 488.2 binary block from file: C:\Station_de_test\Github\FTS-OpenTAP-AWG-Plugin\FTS_AWG\bin\Release\Packages\FTS_AWG\Validation\arb_triangle_32pt.bin (68 bytes.
+00:00:44.500348 ; TestStep       ; Information ; Sending: DATA:DAC VOLATILE,#...<68 bytes> (18 + 68 + 1 LF = 87 bytes total).
+00:00:44.500350 ; TestStep       ; Information ; Sending 87 bytes in chunks of 64 bytes... using delay of 150 mS
+00:00:44.500530 ; AWG            ; Debug       ; RawWrite: 64 of 64 bytes sent.
+00:00:44.500534 ; TestStep       ; Debug       ; Sent 64/87 bytes...
+00:00:44.651320 ; AWG            ; Debug       ; RawWrite: 23 of 23 bytes sent.
+00:00:44.651325 ; TestStep       ; Debug       ; Sent 87/87 bytes...
+00:00:44.801850 ; TestStep       ; Information ; All 87 bytes sent successfully.
+00:00:44.965181 ; AWG            ; Debug       ; SCPI >> *OPC? [12.7 ms]
+00:00:44.965192 ; AWG            ; Debug       ; SCPI << 1 
+00:00:44.965198 ; TestStep       ; Information ; *OPC? attempt 1: '1'
+00:00:44.965200 ; TestStep       ; Information ; Instrument ready — binary block processed successfully.
+00:00:44.965204 ; TestStep       ; Information ; Saving waveform to instrument memory as 'TRIBE'.
+00:00:45.001678 ; AWG            ; Debug       ; SCPI >> DATA:COPY TRIBE;*OPC? [36.4 ms]
+00:00:45.001681 ; AWG            ; Debug       ; SCPI << 1 
+00:00:45.001687 ; TestStep       ; Information ; Verifying catalog for 'TRIBE'.
+00:00:45.129085 ; AWG            ; Debug       ; SCPI >> DATA:CAT? [127 ms]
+00:00:45.129088 ; AWG            ; Debug       ; SCPI << "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINEBIN","SQ32","VOLATILE","TRIBE" 
+00:00:45.129091 ; TestStep       ; Information ; ARB Catalog: "SINC","NEG_RAMP","EXP_RISE","EXP_FALL","CARDIAC","SINEBIN","SQ32","VOLATILE","TRIBE"
+00:00:45.129093 ; TestStep       ; Information ; Catalog verified — 'TRIBE' found.
+00:00:45.142010 ; AWG            ; Debug       ; SCPI >> *OPC? [12.7 ms]
+00:00:45.142013 ; AWG            ; Debug       ; SCPI << 1 
+00:00:45.142018 ; TestStep       ; Information ; Output ArbWaveformName = 'TRIBE'
+00:00:45.142123 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.8 - Binary BigEndian 32pt Triangle TRIBE" completed with verdict 'Pass'. [1.09 s]
+00:00:45.142197 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.8a - Activate Custom ARB TRIBE" started.
+00:00:45.224046 ; AWG            ; Debug       ; SCPI >> FUNC:USER TRIBE;*OPC? [81.7 ms]
+00:00:45.224052 ; AWG            ; Debug       ; SCPI << 1 
+00:00:45.306244 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [82.1 ms]
+00:00:45.306252 ; AWG            ; Debug       ; SCPI << 1 
+00:00:45.579657 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [23.0 ms]
+00:00:45.579668 ; AWG            ; Debug       ; SCPI << TRIBE 
+00:00:45.579683 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:00:45.658576 ; AWG            ; Debug       ; SCPI >> FREQ 10000;*OPC? [78.8 ms]
+00:00:45.658583 ; AWG            ; Debug       ; SCPI << 1 
+00:00:45.953472 ; AWG            ; Debug       ; SCPI >> FREQ? [44.7 ms]
+00:00:45.953483 ; AWG            ; Debug       ; SCPI << +1.00000000000E+04 
+00:00:45.953494 ; AWG            ; Information ; Validation Passed for FREQ 10000
+00:00:46.032793 ; AWG            ; Debug       ; SCPI >> VOLT 3;*OPC? [79.2 ms]
+00:00:46.032797 ; AWG            ; Debug       ; SCPI << 1 
+00:00:46.315182 ; AWG            ; Debug       ; SCPI >> VOLT? [32.2 ms]
+00:00:46.315195 ; AWG            ; Debug       ; SCPI << +3.00000E+00 
+00:00:46.315206 ; AWG            ; Information ; Validation Passed for VOLT 3
+00:00:46.327915 ; AWG            ; Debug       ; SCPI >> *OPC? [12.6 ms]
+00:00:46.327919 ; AWG            ; Debug       ; SCPI << 1 
+00:00:46.328017 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.8a - Activate Custom ARB TRIBE" completed with verdict 'Pass'. [1.18 s]
+00:00:46.328201 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.8b - FUNC USER contains TRIBE" started.
+00:00:46.351077 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [22.7 ms]
+00:00:46.351081 ; AWG            ; Debug       ; SCPI << TRIBE 
+00:00:46.351087 ; TestStep       ; Information ; AWG Response: 'TRIBE'
+00:00:46.351097 ; TestStep       ; Information ; VERDICT PASS: 'TRIBE' matches expected value 'TRIBE'
+00:00:46.351102 ; TestStep       ; Information ; [7.8b - FUNC USER contains TRIBE] ArbSelected = 'TRIBE' | Expected 'TRIBE' | Pass
+00:00:46.351265 ; TestPlan       ; Information ; "7 - ARB Write and Execute \ 7.8b - FUNC USER contains TRIBE" completed with verdict 'Pass'. [22.9 ms]
+00:00:46.351361 ; TestPlan       ; Information ; "7 - ARB Write and Execute" completed with verdict 'Pass'. [20.4 s]
+00:00:46.351416 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes" started.
+00:00:46.351578 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.1 - Pulse Period 1ms Width 0.2ms" started.
+00:00:46.351616 ; TestStep       ; Information ; Configuring Pulse — DutyCycle: 50%
+00:00:46.426743 ; AWG            ; Debug       ; SCPI >> PULS:DCYC 50.000;*OPC? [75.1 ms]
+00:00:46.426748 ; AWG            ; Debug       ; SCPI << 1 
+00:00:46.714061 ; AWG            ; Debug       ; SCPI >> PULS:DCYC? [37.1 ms]
+00:00:46.714073 ; AWG            ; Debug       ; SCPI << +5.00000E+01 
+00:00:46.714084 ; AWG            ; Information ; Validation Passed for PULS:DCYC 50.000
+00:00:46.714087 ; TestStep       ; Information ; Pulse configured successfully.
+00:00:46.714204 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.1 - Pulse Period 1ms Width 0.2ms" completed with verdict 'Pass'. [362 ms]
+00:00:46.714330 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.2 - AM Internal Sine 100Hz 80pct" started.
+00:00:46.783729 ; AWG            ; Debug       ; SCPI >> AM:STAT OFF;*OPC? [69.3 ms]
+00:00:46.783734 ; AWG            ; Debug       ; SCPI << 1 
+00:00:47.049643 ; AWG            ; Debug       ; SCPI >> AM:STAT? [15.7 ms]
+00:00:47.049651 ; AWG            ; Debug       ; SCPI << 0 
+00:00:47.049659 ; AWG            ; Information ; Validation Passed for AM:STAT OFF
+00:00:47.079504 ; AWG            ; Debug       ; SCPI >> AM:SOUR BOTH;*OPC? [29.8 ms]
+00:00:47.079507 ; AWG            ; Debug       ; SCPI << 1 
+00:00:47.349000 ; AWG            ; Debug       ; SCPI >> AM:SOUR? [19.4 ms]
+00:00:47.349010 ; AWG            ; Debug       ; SCPI << BOTH 
+00:00:47.349023 ; AWG            ; Information ; Validation Passed for AM:SOUR BOTH
+00:00:47.382430 ; AWG            ; Debug       ; SCPI >> AM:DEPT 80.00;*OPC? [33.3 ms]
+00:00:47.382433 ; AWG            ; Debug       ; SCPI << 1 
+00:00:47.667513 ; AWG            ; Debug       ; SCPI >> AM:DEPT? [35.0 ms]
+00:00:47.667523 ; AWG            ; Debug       ; SCPI << +8.00000E+01 
+00:00:47.667533 ; AWG            ; Information ; Validation Passed for AM:DEPT 80.00
+00:00:47.700371 ; AWG            ; Debug       ; SCPI >> AM:INT:FUNC SIN;*OPC? [32.8 ms]
+00:00:47.700377 ; AWG            ; Debug       ; SCPI << 1 
+00:00:47.972974 ; AWG            ; Debug       ; SCPI >> AM:INT:FUNC? [22.5 ms]
+00:00:47.972981 ; AWG            ; Debug       ; SCPI << SIN 
+00:00:47.972989 ; AWG            ; Information ; Validation Passed for AM:INT:FUNC SIN
+00:00:48.012781 ; AWG            ; Debug       ; SCPI >> AM:INT:FREQ 100.000;*OPC? [39.7 ms]
+00:00:48.012786 ; AWG            ; Debug       ; SCPI << 1 
+00:00:48.302529 ; AWG            ; Debug       ; SCPI >> AM:INT:FREQ? [39.7 ms]
+00:00:48.302536 ; AWG            ; Debug       ; SCPI << +1.00000E+02 
+00:00:48.302547 ; AWG            ; Information ; Validation Passed for AM:INT:FREQ 100.000
+00:00:48.445261 ; AWG            ; Debug       ; SCPI >> AM:STAT ON;*OPC? [142 ms]
+00:00:48.445265 ; AWG            ; Debug       ; SCPI << 1 
+00:00:48.710838 ; AWG            ; Debug       ; SCPI >> AM:STAT? [15.5 ms]
+00:00:48.710847 ; AWG            ; Debug       ; SCPI << 1 
+00:00:48.710855 ; AWG            ; Information ; Validation Passed for AM:STAT ON
+00:00:48.710866 ; TestStep       ; Information ; AM Modulation enabled: 80% depth via Internal.
+00:00:48.710945 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.2 - AM Internal Sine 100Hz 80pct" completed with verdict 'Pass'. [1.99 s]
+00:00:48.711013 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.3 - AM Disable" started.
+00:00:48.799209 ; AWG            ; Debug       ; SCPI >> AM:STAT OFF;*OPC? [88.1 ms]
+00:00:48.799213 ; AWG            ; Debug       ; SCPI << 1 
+00:00:49.065113 ; AWG            ; Debug       ; SCPI >> AM:STAT? [15.8 ms]
+00:00:49.065123 ; AWG            ; Debug       ; SCPI << 0 
+00:00:49.065134 ; AWG            ; Information ; Validation Passed for AM:STAT OFF
+00:00:49.065137 ; TestStep       ; Information ; AM modulation disabled.
+00:00:49.065226 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.3 - AM Disable" completed. [354 ms]
+00:00:49.065344 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.4 - FM Internal Sine 200Hz 500Hz dev" started.
+00:00:49.134247 ; AWG            ; Debug       ; SCPI >> FM:STAT OFF;*OPC? [68.8 ms]
+00:00:49.134251 ; AWG            ; Debug       ; SCPI << 1 
+00:00:49.400176 ; AWG            ; Debug       ; SCPI >> FM:STAT? [15.8 ms]
+00:00:49.400185 ; AWG            ; Debug       ; SCPI << 0 
+00:00:49.400195 ; AWG            ; Information ; Validation Passed for FM:STAT OFF
+00:00:49.445009 ; AWG            ; Debug       ; SCPI >> FM:DEV 500.000;*OPC? [44.7 ms]
+00:00:49.445013 ; AWG            ; Debug       ; SCPI << 1 
+00:00:49.743848 ; AWG            ; Debug       ; SCPI >> FM:DEV? [48.7 ms]
+00:00:49.743858 ; AWG            ; Debug       ; SCPI << +5.00000000000E+02 
+00:00:49.743867 ; AWG            ; Information ; Validation Passed for FM:DEV 500.000
+00:00:49.776626 ; AWG            ; Debug       ; SCPI >> FM:INT:FUNC SIN;*OPC? [32.7 ms]
+00:00:49.776629 ; AWG            ; Debug       ; SCPI << 1 
+00:00:50.049242 ; AWG            ; Debug       ; SCPI >> FM:INT:FUNC? [22.5 ms]
+00:00:50.049252 ; AWG            ; Debug       ; SCPI << SIN 
+00:00:50.049267 ; AWG            ; Information ; Validation Passed for FM:INT:FUNC SIN
+00:00:50.089138 ; AWG            ; Debug       ; SCPI >> FM:INT:FREQ 200.000;*OPC? [39.8 ms]
+00:00:50.089143 ; AWG            ; Debug       ; SCPI << 1 
+00:00:50.379032 ; AWG            ; Debug       ; SCPI >> FM:INT:FREQ? [39.8 ms]
+00:00:50.379041 ; AWG            ; Debug       ; SCPI << +2.00000E+02 
+00:00:50.379051 ; AWG            ; Information ; Validation Passed for FM:INT:FREQ 200.000
+00:00:51.157077 ; AWG            ; Debug       ; SCPI >> FM:STAT ON;*OPC? [778 ms]
+00:00:51.157083 ; AWG            ; Debug       ; SCPI << 1 
+00:00:51.423061 ; AWG            ; Debug       ; SCPI >> FM:STAT? [15.8 ms]
+00:00:51.423072 ; AWG            ; Debug       ; SCPI << 1 
+00:00:51.423081 ; AWG            ; Information ; Validation Passed for FM:STAT ON
+00:00:51.423093 ; TestStep       ; Information ; FM Modulation enabled: 500 Hz deviation via Internal.
+00:00:51.423177 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.4 - FM Internal Sine 200Hz 500Hz dev" completed with verdict 'Pass'. [2.35 s]
+00:00:51.423239 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.5 - FM Disable" started.
+00:00:51.493318 ; AWG            ; Debug       ; SCPI >> FM:STAT OFF;*OPC? [70.0 ms]
+00:00:51.493321 ; AWG            ; Debug       ; SCPI << 1 
+00:00:51.760775 ; AWG            ; Debug       ; SCPI >> FM:STAT? [16.0 ms]
+00:00:51.760788 ; AWG            ; Debug       ; SCPI << 0 
+00:00:51.760800 ; AWG            ; Information ; Validation Passed for FM:STAT OFF
+00:00:51.760804 ; TestStep       ; Information ; FM modulation disabled.
+00:00:51.760925 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.5 - FM Disable" completed. [337 ms]
+00:00:51.761052 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.6 - Sweep Linear 100Hz-10kHz 1s" started.
+00:00:51.831211 ; AWG            ; Debug       ; SCPI >> SWE:STAT OFF;*OPC? [70.0 ms]
+00:00:51.831215 ; AWG            ; Debug       ; SCPI << 1 
+00:00:52.098469 ; AWG            ; Debug       ; SCPI >> SWE:STAT? [16.5 ms]
+00:00:52.098480 ; AWG            ; Debug       ; SCPI << 0 
+00:00:52.098491 ; AWG            ; Information ; Validation Passed for SWE:STAT OFF
+00:00:52.128378 ; AWG            ; Debug       ; SCPI >> SWE:SPAC LIN;*OPC? [29.8 ms]
+00:00:52.128381 ; AWG            ; Debug       ; SCPI << 1 
+00:00:52.397917 ; AWG            ; Debug       ; SCPI >> SWE:SPAC? [19.4 ms]
+00:00:52.397930 ; AWG            ; Debug       ; SCPI << LIN 
+00:00:52.397942 ; AWG            ; Information ; Validation Passed for SWE:SPAC LIN
+00:00:52.449181 ; AWG            ; Debug       ; SCPI >> FREQ:STAR 100.000000;*OPC? [51.2 ms]
+00:00:52.449186 ; AWG            ; Debug       ; SCPI << 1 
+00:00:52.751403 ; AWG            ; Debug       ; SCPI >> FREQ:STAR? [52.0 ms]
+00:00:52.751415 ; AWG            ; Debug       ; SCPI << +1.00000000000E+02 
+00:00:52.751424 ; AWG            ; Information ; Validation Passed for FREQ:STAR 100.000000
+00:00:52.804369 ; AWG            ; Debug       ; SCPI >> FREQ:STOP 10000.000000;*OPC? [52.9 ms]
+00:00:52.804373 ; AWG            ; Debug       ; SCPI << 1 
+00:00:53.104368 ; AWG            ; Debug       ; SCPI >> FREQ:STOP? [49.9 ms]
+00:00:53.104376 ; AWG            ; Debug       ; SCPI << +1.00000000000E+04 
+00:00:53.104383 ; AWG            ; Information ; Validation Passed for FREQ:STOP 10000.000000
+00:00:53.141565 ; AWG            ; Debug       ; SCPI >> SWE:TIME 1.000000;*OPC? [37.1 ms]
+00:00:53.141568 ; AWG            ; Debug       ; SCPI << 1 
+00:00:53.426818 ; AWG            ; Debug       ; SCPI >> SWE:TIME? [35.1 ms]
+00:00:53.426825 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:53.426833 ; AWG            ; Information ; Validation Passed for SWE:TIME 1.000000
+00:00:53.457981 ; AWG            ; Debug       ; SCPI >> TRIG:SOUR IMM;*OPC? [31.1 ms]
+00:00:53.457983 ; AWG            ; Debug       ; SCPI << 1 
+00:00:53.729639 ; AWG            ; Debug       ; SCPI >> TRIG:SOUR? [20.5 ms]
+00:00:53.729650 ; AWG            ; Debug       ; SCPI << IMM 
+00:00:53.729663 ; AWG            ; Information ; Validation Passed for TRIG:SOUR IMM
+00:00:54.458998 ; AWG            ; Debug       ; SCPI >> SWE:STAT ON;*OPC? [729 ms]
+00:00:54.459005 ; AWG            ; Debug       ; SCPI << 1 
+00:00:54.726717 ; AWG            ; Debug       ; SCPI >> SWE:STAT? [16.9 ms]
+00:00:54.726724 ; AWG            ; Debug       ; SCPI << 1 
+00:00:54.726732 ; AWG            ; Information ; Validation Passed for SWE:STAT ON
+00:00:54.726734 ; TestStep       ; Information ; Sweep successfully configured.
+00:00:54.726811 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.6 - Sweep Linear 100Hz-10kHz 1s" completed with verdict 'Pass'. [2.96 s]
+00:00:54.726870 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.7 - Sweep Disable" started.
+00:00:54.797106 ; AWG            ; Debug       ; SCPI >> SWE:STAT OFF;*OPC? [70.1 ms]
+00:00:54.797109 ; AWG            ; Debug       ; SCPI << 1 
+00:00:55.063984 ; AWG            ; Debug       ; SCPI >> SWE:STAT? [16.8 ms]
+00:00:55.063994 ; AWG            ; Debug       ; SCPI << 0 
+00:00:55.064004 ; AWG            ; Information ; Validation Passed for SWE:STAT OFF
+00:00:55.064008 ; TestStep       ; Information ; Sweep disabled.
+00:00:55.064123 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.7 - Sweep Disable" completed with verdict 'Pass'. [337 ms]
+00:00:55.064282 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.8 - Burst Triggered 5 cycles Internal" started.
+00:00:55.133561 ; AWG            ; Debug       ; SCPI >> BM:STAT OFF;*OPC? [69.2 ms]
+00:00:55.133565 ; AWG            ; Debug       ; SCPI << 1 
+00:00:55.399622 ; AWG            ; Debug       ; SCPI >> BM:STAT? [15.9 ms]
+00:00:55.399635 ; AWG            ; Debug       ; SCPI << 0 
+00:00:55.399645 ; AWG            ; Information ; Validation Passed for BM:STAT OFF
+00:00:55.428779 ; AWG            ; Debug       ; SCPI >> BM:NCYC 5;*OPC? [29.1 ms]
+00:00:55.428781 ; AWG            ; Debug       ; SCPI << 1 
+00:00:55.713425 ; AWG            ; Debug       ; SCPI >> BM:NCYC? [34.5 ms]
+00:00:55.713435 ; AWG            ; Debug       ; SCPI << +5.00000E+00 
+00:00:55.713445 ; AWG            ; Information ; Validation Passed for BM:NCYC 5
+00:00:55.746265 ; AWG            ; Debug       ; SCPI >> BM:PHAS 0.000;*OPC? [32.7 ms]
+00:00:55.746268 ; AWG            ; Debug       ; SCPI << 1 
+00:00:56.030498 ; AWG            ; Debug       ; SCPI >> BM:PHAS? [34.1 ms]
+00:00:56.030514 ; AWG            ; Debug       ; SCPI << +0.00000E+00 
+00:00:56.030531 ; AWG            ; Information ; Validation Passed for BM:PHAS 0.000
+00:00:56.070616 ; AWG            ; Debug       ; SCPI >> BM:INT:RATE 100.000;*OPC? [40.0 ms]
+00:00:56.070621 ; AWG            ; Debug       ; SCPI << 1 
+00:00:56.361802 ; AWG            ; Debug       ; SCPI >> BM:INT:RATE? [40.3 ms]
+00:00:56.361809 ; AWG            ; Debug       ; SCPI << +1.00000E+02 
+00:00:56.361819 ; AWG            ; Information ; Validation Passed for BM:INT:RATE 100.000
+00:00:56.392588 ; AWG            ; Debug       ; SCPI >> TRIG:SOUR IMM;*OPC? [30.7 ms]
+00:00:56.392590 ; AWG            ; Debug       ; SCPI << 1 
+00:00:56.663643 ; AWG            ; Debug       ; SCPI >> TRIG:SOUR? [20.1 ms]
+00:00:56.663650 ; AWG            ; Debug       ; SCPI << IMM 
+00:00:56.663660 ; AWG            ; Information ; Validation Passed for TRIG:SOUR IMM
+00:00:56.742178 ; AWG            ; Debug       ; SCPI >> BM:STAT ON;*OPC? [78.5 ms]
+00:00:56.742181 ; AWG            ; Debug       ; SCPI << 1 
+00:00:57.007692 ; AWG            ; Debug       ; SCPI >> BM:STAT? [15.4 ms]
+00:00:57.007703 ; AWG            ; Debug       ; SCPI << 1 
+00:00:57.007715 ; AWG            ; Information ; Validation Passed for BM:STAT ON
+00:00:57.007719 ; TestStep       ; Information ; Burst configured successfully for 33120A.
+00:00:57.007817 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.8 - Burst Triggered 5 cycles Internal" completed with verdict 'Pass'. [1.94 s]
+00:00:57.007898 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.9 - Burst Gated External Normal" started.
+00:00:57.080527 ; AWG            ; Debug       ; SCPI >> BM:STAT OFF;*OPC? [72.5 ms]
+00:00:57.080530 ; AWG            ; Debug       ; SCPI << 1 
+00:00:57.346433 ; AWG            ; Debug       ; SCPI >> BM:STAT? [15.8 ms]
+00:00:57.346442 ; AWG            ; Debug       ; SCPI << 0 
+00:00:57.346451 ; AWG            ; Information ; Validation Passed for BM:STAT OFF
+00:00:57.375962 ; AWG            ; Debug       ; SCPI >> BM:NCYC 1;*OPC? [29.4 ms]
+00:00:57.375965 ; AWG            ; Debug       ; SCPI << 1 
+00:00:57.660817 ; AWG            ; Debug       ; SCPI >> BM:NCYC? [34.3 ms]
+00:00:57.660824 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:00:57.660832 ; AWG            ; Information ; Validation Passed for BM:NCYC 1
+00:00:57.693642 ; AWG            ; Debug       ; SCPI >> BM:PHAS 0.000;*OPC? [32.7 ms]
+00:00:57.693645 ; AWG            ; Debug       ; SCPI << 1 
+00:00:57.977878 ; AWG            ; Debug       ; SCPI >> BM:PHAS? [34.1 ms]
+00:00:57.977886 ; AWG            ; Debug       ; SCPI << +0.00000E+00 
+00:00:57.977896 ; AWG            ; Information ; Validation Passed for BM:PHAS 0.000
+00:00:58.017871 ; AWG            ; Debug       ; SCPI >> BM:INT:RATE 100.000;*OPC? [39.9 ms]
+00:00:58.017877 ; AWG            ; Debug       ; SCPI << 1 
+00:00:58.308755 ; AWG            ; Debug       ; SCPI >> BM:INT:RATE? [40.5 ms]
+00:00:58.308764 ; AWG            ; Debug       ; SCPI << +1.00000E+02 
+00:00:58.308772 ; AWG            ; Information ; Validation Passed for BM:INT:RATE 100.000
+00:00:58.339556 ; AWG            ; Debug       ; SCPI >> TRIG:SOUR EXT;*OPC? [30.7 ms]
+00:00:58.339561 ; AWG            ; Debug       ; SCPI << 1 
+00:00:58.610293 ; AWG            ; Debug       ; SCPI >> TRIG:SOUR? [20.4 ms]
+00:00:58.610301 ; AWG            ; Debug       ; SCPI << EXT 
+00:00:58.610309 ; AWG            ; Information ; Validation Passed for TRIG:SOUR EXT
+00:00:58.690258 ; AWG            ; Debug       ; SCPI >> BM:STAT ON;*OPC? [79.9 ms]
+00:00:58.690260 ; AWG            ; Debug       ; SCPI << 1 
+00:00:58.956389 ; AWG            ; Debug       ; SCPI >> BM:STAT? [15.9 ms]
+00:00:58.956400 ; AWG            ; Debug       ; SCPI << 1 
+00:00:58.956412 ; AWG            ; Information ; Validation Passed for BM:STAT ON
+00:00:58.956418 ; TestStep       ; Information ; Burst configured successfully for 33120A.
+00:00:58.956538 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.9 - Burst Gated External Normal" completed with verdict 'Pass'. [1.94 s]
+00:00:58.956629 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.10 - Burst Disable" started.
+00:00:59.029528 ; AWG            ; Debug       ; SCPI >> BM:STAT OFF;*OPC? [72.8 ms]
+00:00:59.029532 ; AWG            ; Debug       ; SCPI << 1 
+00:00:59.295379 ; AWG            ; Debug       ; SCPI >> BM:STAT? [15.8 ms]
+00:00:59.295388 ; AWG            ; Debug       ; SCPI << 0 
+00:00:59.295398 ; AWG            ; Information ; Validation Passed for BM:STAT OFF
+00:00:59.295402 ; TestStep       ; Information ; Burst mode disabled.
+00:00:59.295494 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.10 - Burst Disable" completed. [338 ms]
+00:00:59.295618 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.11 - FSK Internal 5kHz hop 100Hz rate" started.
+00:00:59.365840 ; AWG            ; Debug       ; SCPI >> FSK:STAT OFF;*OPC? [70.1 ms]
+00:00:59.365843 ; AWG            ; Debug       ; SCPI << 1 
+00:00:59.632577 ; AWG            ; Debug       ; SCPI >> FSK:STAT? [16.6 ms]
+00:00:59.632587 ; AWG            ; Debug       ; SCPI << 0 
+00:00:59.632596 ; AWG            ; Information ; Validation Passed for FSK:STAT OFF
+00:00:59.680288 ; AWG            ; Debug       ; SCPI >> FSK:FREQ 5000.000;*OPC? [47.6 ms]
+00:00:59.680292 ; AWG            ; Debug       ; SCPI << 1 
+00:00:59.979025 ; AWG            ; Debug       ; SCPI >> FSK:FREQ? [48.6 ms]
+00:00:59.979032 ; AWG            ; Debug       ; SCPI << +5.00000000000E+03 
+00:00:59.979042 ; AWG            ; Information ; Validation Passed for FSK:FREQ 5000.000
+00:01:00.009108 ; AWG            ; Debug       ; SCPI >> FSK:SOUR INT;*OPC? [30.0 ms]
+00:01:00.009111 ; AWG            ; Debug       ; SCPI << 1 
+00:01:00.278140 ; AWG            ; Debug       ; SCPI >> FSK:SOUR? [18.9 ms]
+00:01:00.278146 ; AWG            ; Debug       ; SCPI << INT 
+00:01:00.278156 ; AWG            ; Information ; Validation Passed for FSK:SOUR INT
+00:01:00.319067 ; AWG            ; Debug       ; SCPI >> FSK:INT:RATE 100.000;*OPC? [40.8 ms]
+00:01:00.319069 ; AWG            ; Debug       ; SCPI << 1 
+00:01:00.610580 ; AWG            ; Debug       ; SCPI >> FSK:INT:RATE? [41.1 ms]
+00:01:00.610588 ; AWG            ; Debug       ; SCPI << +1.00000E+02 
+00:01:00.610596 ; AWG            ; Information ; Validation Passed for FSK:INT:RATE 100.000
+00:01:01.293491 ; AWG            ; Debug       ; SCPI >> FSK:STAT ON;*OPC? [682 ms]
+00:01:01.293499 ; AWG            ; Debug       ; SCPI << 1 
+00:01:01.560183 ; AWG            ; Debug       ; SCPI >> FSK:STAT? [16.6 ms]
+00:01:01.560192 ; AWG            ; Debug       ; SCPI << 1 
+00:01:01.560200 ; AWG            ; Information ; Validation Passed for FSK:STAT ON
+00:01:01.560214 ; TestStep       ; Information ; FSK Modulation enabled: Hopping to 5000 Hz via Internal.
+00:01:01.560346 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.11 - FSK Internal 5kHz hop 100Hz rate" completed with verdict 'Pass'. [2.26 s]
+00:01:01.560470 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.12 - FSK Disable" started.
+00:01:01.632925 ; AWG            ; Debug       ; SCPI >> FSK:STAT OFF;*OPC? [72.3 ms]
+00:01:01.632930 ; AWG            ; Debug       ; SCPI << 1 
+00:01:01.899676 ; AWG            ; Debug       ; SCPI >> FSK:STAT? [16.6 ms]
+00:01:01.899685 ; AWG            ; Debug       ; SCPI << 0 
+00:01:01.899695 ; AWG            ; Information ; Validation Passed for FSK:STAT OFF
+00:01:01.899698 ; TestStep       ; Information ; FSK modulation disabled.
+00:01:01.899839 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes \ 8.12 - FSK Disable" completed. [339 ms]
+00:01:01.899902 ; TestPlan       ; Information ; "8 - Advanced Modulation and Waveform Modes" completed with verdict 'Pass'. [15.5 s]
+00:01:01.899949 ; TestPlan       ; Information ; "9 - Cleanup" started.
+00:01:01.899999 ; TestPlan       ; Information ; "9 - Cleanup \ AWG Function Exp Fall" started.
+00:01:02.576249 ; AWG            ; Debug       ; SCPI >> FUNC:USER EXP_FALL;*OPC? [676 ms]
+00:01:02.576260 ; AWG            ; Debug       ; SCPI << 1 
+00:01:03.249614 ; AWG            ; Debug       ; SCPI >> FUNC:SHAPE USER;*OPC? [673 ms]
+00:01:03.249621 ; AWG            ; Debug       ; SCPI << 1 
+00:01:03.526756 ; AWG            ; Debug       ; SCPI >> FUNC:USER? [26.8 ms]
+00:01:03.526771 ; AWG            ; Debug       ; SCPI << EXP_FALL 
+00:01:03.526784 ; AWG            ; Information ; Validation Passed for FUNC:SHAPE USER
+00:01:03.602482 ; AWG            ; Debug       ; SCPI >> FREQ 1000;*OPC? [75.6 ms]
+00:01:03.602485 ; AWG            ; Debug       ; SCPI << 1 
+00:01:03.898816 ; AWG            ; Debug       ; SCPI >> FREQ? [44.9 ms]
+00:01:03.898822 ; AWG            ; Debug       ; SCPI << +1.00000000000E+03 
+00:01:03.898831 ; AWG            ; Information ; Validation Passed for FREQ 1000
+00:01:03.973852 ; AWG            ; Debug       ; SCPI >> VOLT 1;*OPC? [75.0 ms]
+00:01:03.973855 ; AWG            ; Debug       ; SCPI << 1 
+00:01:04.255996 ; AWG            ; Debug       ; SCPI >> VOLT? [31.9 ms]
+00:01:04.256004 ; AWG            ; Debug       ; SCPI << +1.00000E+00 
+00:01:04.256012 ; AWG            ; Information ; Validation Passed for VOLT 1
+00:01:04.268580 ; AWG            ; Debug       ; SCPI >> *OPC? [12.5 ms]
+00:01:04.268583 ; AWG            ; Debug       ; SCPI << 1 
+00:01:04.268694 ; TestPlan       ; Information ; "9 - Cleanup \ AWG Function Exp Fall" completed with verdict 'Pass'. [2.36 s]
+00:01:04.268787 ; TestPlan       ; Information ; "9 - Cleanup \ 9.1 - Delete ARB Waveform" started.
+00:01:04.268827 ; TestStep       ; Information ; Sending: DATA:DEL:ALL
+00:01:05.876613 ; AWG            ; Debug       ; SCPI >> DATA:DEL:ALL;*OPC? [1.60 s]
+00:01:05.876619 ; AWG            ; Debug       ; SCPI << 1 
+00:01:05.876717 ; TestPlan       ; Information ; "9 - Cleanup \ 9.1 - Delete ARB Waveform" completed with verdict 'Pass'. [1.60 s]
+00:01:05.876785 ; TestPlan       ; Information ; "9 - Cleanup \ 9.2 - RST restore defaults" started.
+00:01:05.876899 ; TestStep       ; Information ; Sending: *RST
+00:01:06.104686 ; AWG            ; Debug       ; SCPI >> *RST;*OPC? [227 ms]
+00:01:06.104695 ; AWG            ; Debug       ; SCPI << 1 
+00:01:06.104797 ; TestPlan       ; Information ; "9 - Cleanup \ 9.2 - RST restore defaults" completed with verdict 'Pass'. [227 ms]
+00:01:06.104959 ; TestPlan       ; Information ; "9 - Cleanup \ 9.3 - SYST ERR should be +0" started.
+00:01:06.139928 ; AWG            ; Debug       ; SCPI >> SYST:ERR? [34.7 ms]
+00:01:06.139931 ; AWG            ; Debug       ; SCPI << +0,"No error" 
+00:01:06.139936 ; TestStep       ; Information ; AWG Response: '+0,"No error"'
+00:01:06.139943 ; TestStep       ; Information ; VERDICT PASS: '+0,"No error"' matches expected value '+0'
+00:01:06.139946 ; TestStep       ; Information ; [9.3 - SYST ERR should be +0] SYST:ERR? = '+0,"No error"' | Expected '+0' | Pass
+00:01:06.140049 ; TestPlan       ; Information ; "9 - Cleanup \ 9.3 - SYST ERR should be +0" completed with verdict 'Pass'. [35.0 ms]
+00:01:06.140092 ; TestPlan       ; Information ; "9 - Cleanup" completed with verdict 'Pass'. [4.24 s]
+00:01:06.140114 ; TestPlan       ; Debug       ; Test step runs finished. [65.7 s]
+00:01:06.140241 ; Summary        ; Information ; -------- Summary of test plan started 12/01/2026 11:13:39 --------
+00:01:06.140247 ; Summary        ; Information ;  Dialog InterconnectIO                              1.50 s    Pass   
+00:01:06.140250 ; Summary        ; Information ;  1 - Instrument Identity                             335 ms   Pass   
+00:01:06.140252 ; Summary        ; Information ;    1.1 - IDN Query                                  72.7 ms   Pass   
+00:01:06.140254 ; Summary        ; Information ;    1.2 - RST Reset                                   227 ms   Pass   
+00:01:06.140256 ; Summary        ; Information ;    1.3 - SYST ERR After Reset                       34.9 ms   Pass   
+00:01:06.140258 ; Summary        ; Information ;  2 - AWG Function Basic Waveforms                   17.3 s    Pass   
+00:01:06.140260 ; Summary        ; Information ;    2.1 - Sine 1kHz 1Vpp                             1.06 s    Pass   
+00:01:06.140262 ; Summary        ; Information ;    2.2 - Square 10kHz 2Vpp                          1.10 s    Pass   
+00:01:06.140263 ; Summary        ; Information ;    2.3 - Triangle 500Hz 0.5Vpp +0.1V                1.53 s    Pass   
+00:01:06.140265 ; Summary        ; Information ;    2.4 - Ramp 2kHz freq only                         717 ms   Pass   
+00:01:06.140266 ; Summary        ; Information ;    2.5 - DC +2.5V offset                             728 ms   Pass   
+00:01:06.140268 ; Summary        ; Information ;    2.5a - DC +0V offset                              707 ms   Pass   
+00:01:06.140269 ; Summary        ; Information ;    2.6 - Noise no params                             623 ms   Pass   
+00:01:06.140271 ; Summary        ; Information ;    2.7 - Sinc built-in ARB                          1.83 s    Pass   
+00:01:06.140272 ; Summary        ; Information ;    2.8 - Neg Ramp 1kHz                              2.15 s    Pass   
+00:01:06.140273 ; Summary        ; Information ;    2.9 - Exp Rise 1kHz                              2.35 s    Pass   
+00:01:06.140275 ; Summary        ; Information ;    2.10 - Exp Fall 1kHz                             2.35 s    Pass   
+00:01:06.140276 ; Summary        ; Information ;    2.11 - Cardiac built-in ARB                      2.21 s    Pass   
+00:01:06.140278 ; Summary        ; Information ;  3 - AWG Output Control                             2.59 s    Pass   
+00:01:06.140279 ; Summary        ; Information ;    3.0 - Setup Sine 1kHz 1Vpp                       1.19 s    Pass   
+00:01:06.140281 ; Summary        ; Information ;    3.1 - Load 50 Ohm                                 356 ms   Pass   
+00:01:06.140282 ; Summary        ; Information ;    3.2 - Sync ON                                     335 ms   Pass   
+00:01:06.140284 ; Summary        ; Information ;    3.3 - Sync OFF                                    337 ms   Pass   
+00:01:06.140285 ; Summary        ; Information ;    3.4 - Load High-Z                                 362 ms   Pass   
+00:01:06.140286 ; Summary        ; Information ;  4 - AWG Measure Read-Back Validation               1.53 s    Pass   
+00:01:06.140289 ; Summary        ; Information ;    4.0 - Setup Sine 5kHz 2Vpp +0.1V                 1.41 s    Pass   
+00:01:06.140290 ; Summary        ; Information ;    4.1 - Measure Frequency 4990-5010Hz              44.6 ms   Pass   
+00:01:06.140292 ; Summary        ; Information ;    4.2 - Measure Amplitude 1.98-2.02Vpp             31.9 ms   Pass   
+00:01:06.140293 ; Summary        ; Information ;    4.3 - Measure Offset 0.09-0.11V                  37.2 ms   Pass   
+00:01:06.140295 ; Summary        ; Information ;  5 - AWG Command Direct SCPI                        1.92 s    Pass   
+00:01:06.140297 ; Summary        ; Information ;    5.1 - Command CLS                                18.1 ms   Pass   
+00:01:06.140298 ; Summary        ; Information ;    5.2 - Delete All User Waveform                   1.66 s    Pass   
+00:01:06.140300 ; Summary        ; Information ;    5.3 - Set Freq param template 3kHz                120 ms   Pass   
+00:01:06.140301 ; Summary        ; Information ;    5.4 - VOLT 1.5 custom with validation            96.7 ms   Pass   
+00:01:06.140303 ; Summary        ; Information ;    5.5 - Lock Display                               22.0 ms   Pass   
+00:01:06.140304 ; Summary        ; Information ;  6 - AWG Query SCPI Queries                          164 ms   Pass   
+00:01:06.140306 ; Summary        ; Information ;    6.1 - FUNC no check                              15.2 ms   Pass   
+00:01:06.140307 ; Summary        ; Information ;    6.2 - FREQ check 3000                            44.9 ms   Pass   
+00:01:06.140308 ; Summary        ; Information ;    6.3 - VOLT check 1.5                             32.1 ms   Pass   
+00:01:06.140310 ; Summary        ; Information ;    6.4 - VOLT OFFS no check                         37.0 ms   Pass   
+00:01:06.140311 ; Summary        ; Information ;    6.5 - OUTP check off                             34.7 ms   Pass   
+00:01:06.140313 ; Summary        ; Information ;  7 - ARB Write and Execute                          20.4 s    Pass   
+00:01:06.140315 ; Summary        ; Information ;    7.1a- Delete All ARB Waveform                    1.62 s    Pass   
+00:01:06.140316 ; Summary        ; Information ;    7.1b - ASCII Inline 32pt Sine SINE32             1.02 s    Pass   
+00:01:06.140318 ; Summary        ; Information ;    7.1b - Activate Custom ARB SINE32                1.14 s    Pass   
+00:01:06.140320 ; Summary        ; Information ;    7.2 - ASCII CSV File 128pt Sine SINE128          2.42 s    Pass   
+00:01:06.140322 ; Summary        ; Information ;    7.2b - Activate Custom ARB SINE128               1.16 s    Pass   
+00:01:06.140323 ; Summary        ; Information ;    7.3 - Binary from CSV 32pt Triangle TRI32        1.08 s    Pass   
+00:01:06.140325 ; Summary        ; Information ;    7.3b - Activate Custom ARB TRI32                 1.16 s    Pass   
+00:01:06.140326 ; Summary        ; Information ;    7.3c-Set Function  EXP FALL                      2.34 s    Pass   
+00:01:06.140328 ; Summary        ; Information ;    7.3d- Delete All ARB Waveform                    1.61 s    Pass   
+00:01:06.140329 ; Summary        ; Information ;    7.4 - IEEE 488.2 bin File 32pt Sine SINEBIN      1.03 s    Pass   
+00:01:06.140331 ; Summary        ; Information ;    7.4b - Activate Custom ARB SINEBIN               1.17 s    Pass   
+00:01:06.140332 ; Summary        ; Information ;    7.5 - SkipIfPresent SINEBIN already present       108 ms   Pass   
+00:01:06.140334 ; Summary        ; Information ;    7.6 - ASCII Inline 32pt Square SQ32              1.06 s    Pass   
+00:01:06.140335 ; Summary        ; Information ;    7.6b - Activate Custom ARB SQ32                  1.17 s    Pass   
+00:01:06.140336 ; Summary        ; Information ;    7.6c - FUNC USER contains SQ32                   21.7 ms   Pass   
+00:01:06.140338 ; Summary        ; Information ;    7.8 - Binary BigEndian 32pt Triangle TRIBE       1.09 s    Pass   
+00:01:06.140339 ; Summary        ; Information ;    7.8a - Activate Custom ARB TRIBE                 1.18 s    Pass   
+00:01:06.140341 ; Summary        ; Information ;    7.8b - FUNC USER contains TRIBE                  22.9 ms   Pass   
+00:01:06.140342 ; Summary        ; Information ;  8 - Advanced Modulation and Waveform Modes         15.5 s    Pass   
+00:01:06.140347 ; Summary        ; Information ;    8.1 - Pulse Period 1ms Width 0.2ms                362 ms   Pass   
+00:01:06.140349 ; Summary        ; Information ;    8.2 - AM Internal Sine 100Hz 80pct               1.99 s    Pass   
+00:01:06.140351 ; Summary        ; Information ;    8.3 - AM Disable                                  354 ms          
+00:01:06.140352 ; Summary        ; Information ;    8.4 - FM Internal Sine 200Hz 500Hz dev           2.35 s    Pass   
+00:01:06.140359 ; Summary        ; Information ;    8.5 - FM Disable                                  337 ms          
+00:01:06.140360 ; Summary        ; Information ;    8.6 - Sweep Linear 100Hz-10kHz 1s                2.96 s    Pass   
+00:01:06.140362 ; Summary        ; Information ;    8.7 - Sweep Disable                               337 ms   Pass   
+00:01:06.140364 ; Summary        ; Information ;    8.8 - Burst Triggered 5 cycles Internal          1.94 s    Pass   
+00:01:06.140365 ; Summary        ; Information ;    8.9 - Burst Gated External Normal                1.94 s    Pass   
+00:01:06.140367 ; Summary        ; Information ;    8.10 - Burst Disable                              338 ms          
+00:01:06.140368 ; Summary        ; Information ;    8.11 - FSK Internal 5kHz hop 100Hz rate          2.26 s    Pass   
+00:01:06.140370 ; Summary        ; Information ;    8.12 - FSK Disable                                339 ms          
+00:01:06.140372 ; Summary        ; Information ;  9 - Cleanup                                        4.24 s    Pass   
+00:01:06.140374 ; Summary        ; Information ;    AWG Function Exp Fall                            2.36 s    Pass   
+00:01:06.140375 ; Summary        ; Information ;    9.1 - Delete ARB Waveform                        1.60 s    Pass   
+00:01:06.140377 ; Summary        ; Information ;    9.2 - RST restore defaults                        227 ms   Pass   
+00:01:06.140378 ; Summary        ; Information ;    9.3 - SYST ERR should be +0                      35.0 ms   Pass   
+00:01:06.140381 ; Summary        ; Information ; ------------------------------------------------------------------
+00:01:06.140384 ; Summary        ; Information ; ---------- Test plan completed successfully in 1 m 6 s -----------

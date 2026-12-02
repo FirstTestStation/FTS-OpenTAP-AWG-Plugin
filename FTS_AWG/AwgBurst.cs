@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Xml.Serialization;
 
 namespace FTS_AWG
 {
@@ -14,13 +15,16 @@ namespace FTS_AWG
 
         private GenericAwg _awg;
 
+        private AwgDefinition GetDef() => AwgScpiRepository.GetDefinition(Awg?.Model);
+
         [Display("AWG", "The AWG instrument to configure.", Group: "Hardware", Order: 1)]
-        public GenericAwg Awg
+        public override GenericAwg Awg
         {
             get => _awg;
             set
             {
                 _awg = value;
+                OnPropertyChanged(nameof(IsMultiChannel));
                 // Reset cache and notify UI to refresh "EnabledIf" fields
                 _cc = null;
                 OnPropertyChanged(nameof(IsBurstSourceSupported));
@@ -85,15 +89,31 @@ namespace FTS_AWG
         [Display("Enable Burst", "Turn Burst mode ON or OFF.", Group: "Setup", Order: 2)]
         public bool Enable { get; set; } = true;
 
+        [Browsable(false)] public string SourceAlias { get; set; } = "";
+
         [Display("Burst Source", "Select Internal or External signal source.", Group: "Burst Parameters", Order: 3)]
         [AvailableValues(nameof(AvailableBurstSources))]
         [EnabledIf(nameof(IsBurstSourceSupported), true, HideIfDisabled = true)]
-        public string Source { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string Source
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.BurstSources, SourceAlias)?.Name ?? SourceAlias;
+            set => SourceAlias = AwgScpiRepository.ToAlias(GetDef()?.BurstSources, i => i.Name, i => i.Alias, value);
+        }
+
+        [Browsable(false)] public string BurstModeAlias { get; set; } = "";
 
         [Display("Burst Mode", "Triggered (Fixed cycles) or Gated (Continuous while active).", Group: "Burst Parameters", Order: 4)]
         [AvailableValues(nameof(AvailableBurstModes))]
         [EnabledIf(nameof(IsBurstModeSupported), true, HideIfDisabled = true)]
-        public string BurstMode { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string BurstMode
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.BurstModes, BurstModeAlias)?.Name ?? BurstModeAlias;
+            set => BurstModeAlias = AwgScpiRepository.ToAlias(GetDef()?.BurstModes, i => i.Name, i => i.Alias, value);
+        }
 
         [Display("Cycle Count", "Number of waveform cycles per trigger.", Group: "Burst Parameters", Order: 5)]
         [EnabledIf(nameof(IsCycleCountSupported), true, HideIfDisabled = true)]
@@ -114,15 +134,31 @@ namespace FTS_AWG
         [EnabledIf(nameof(IsBurstPeriodSupported), true, HideIfDisabled = true)]
         public double BurstPeriod { get; set; } = 0.01;
 
+        [Browsable(false)] public string TriggerSourceAlias { get; set; } = "";
+
         [Display("Trigger Source", "The signal that initiates the burst.", Group: "Burst Parameters", Order: 9)]
         [AvailableValues(nameof(AvailableTriggerSources))]
         [EnabledIf(nameof(IsTrigSourceSupported), true, HideIfDisabled = true)]
-        public string TriggerSource { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string TriggerSource
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.TriggerSources, TriggerSourceAlias)?.Name ?? TriggerSourceAlias;
+            set => TriggerSourceAlias = AwgScpiRepository.ToAlias(GetDef()?.TriggerSources, i => i.Name, i => i.Alias, value);
+        }
+
+        [Browsable(false)] public string GatePolarityAlias { get; set; } = "";
 
         [Display("Gate Polarity", "Signal level to activate output in Gated mode (Normal/Inverted).", Group: "Burst Parameters", Order: 10)]
         [EnabledIf(nameof(IsGatePolaritySupported), true, HideIfDisabled = true)]
         [AvailableValues(nameof(AvailablePolarities))] // Links to the list below
-        public string GatePolarity { get; set; }
+        [Browsable(true)] // XmlIgnore hides a setting from the editor unless Browsable(true) is explicit
+        [XmlIgnore]
+        public string GatePolarity
+        {
+            get => AwgScpiRepository.FindItem(GetDef()?.Polarities, GatePolarityAlias)?.Name ?? GatePolarityAlias;
+            set => GatePolarityAlias = AwgScpiRepository.ToAlias(GetDef()?.Polarities, i => i.Name, i => i.Alias, value);
+        }
 
         [Browsable(false)]
         public List<string> AvailablePolarities =>
@@ -133,14 +169,37 @@ namespace FTS_AWG
 
         #region Run Logic
 
+        protected override ChannelScope Scope => ChannelScope.Modulation;
+
         public override void Run()
         {
             if (Awg == null) throw new ArgumentNullException("AWG instrument not assigned.");
+            if (!CheckChannel()) return;
             var def = AwgScpiRepository.GetDefinition(Awg.Model) ?? throw new Exception($"Missing definition for {Awg.Model}");
             var cc = def.CommonCommands;
 
+            // 0. Resolve the aliases (stored in the TapPlan) on this AWG BEFORE sending anything
+            if (Enable)
+            {
+                var modeResolved = AwgScpiRepository.FindItem(def.BurstModes, BurstModeAlias);
+                bool gated = IsBurstModeSupported && modeResolved?.Alias != null
+                             && modeResolved.Alias.Equals("Gated", StringComparison.OrdinalIgnoreCase);
+                string missing =
+                    (IsBurstSourceSupported && !string.IsNullOrEmpty(SourceAlias) && AwgScpiRepository.FindItem(def.BurstSources, SourceAlias) == null) ? $"Burst source '{SourceAlias}'" :
+                    (IsBurstModeSupported && !string.IsNullOrEmpty(BurstModeAlias) && modeResolved == null) ? $"Burst mode '{BurstModeAlias}'" :
+                    (!gated && IsTrigSourceSupported && !string.IsNullOrEmpty(TriggerSourceAlias) && AwgScpiRepository.FindItem(def.TriggerSources, TriggerSourceAlias) == null) ? $"Trigger source '{TriggerSourceAlias}'" :
+                    (gated && IsGatePolaritySupported && !string.IsNullOrEmpty(GatePolarityAlias) && AwgScpiRepository.FindItem(def.Polarities, GatePolarityAlias) == null) ? $"Gate polarity '{GatePolarityAlias}'" :
+                    null;
+                if (missing != null)
+                {
+                    Log.Error($"{missing} is not available on {Awg.Model}.");
+                    UpgradeVerdict(Verdict.Fail);
+                    return;
+                }
+            }
+
             // 1. Initial State: Disable Burst
-            Awg.ScpiCommandValidated(cc.BurstStatOffCommand, cc.BurstStatQuery, cc.BurstStatOff ?? "0");
+            Validated(cc.BurstStatOffCommand, cc.BurstStatQuery, cc.BurstStatOff ?? "0");
 
             if (!Enable)
             {
@@ -149,22 +208,22 @@ namespace FTS_AWG
             }
 
             // 2. Configure Burst Source (Internal/External)
-            if (IsBurstSourceSupported && !string.IsNullOrEmpty(Source))
+            if (IsBurstSourceSupported && !string.IsNullOrEmpty(SourceAlias))
             {
-                var srcItem = def.BurstSources.FirstOrDefault(s => s.Name == Source);
+                var srcItem = AwgScpiRepository.FindItem(def.BurstSources, SourceAlias);
                 if (srcItem != null)
-                    Awg.ScpiCommandValidated(cc.BurstSourceCommand.Replace("{Value}", srcItem.ScpiValue), cc.BurstSourceQuery, srcItem.ScpiValue);
+                    Validated(cc.BurstSourceCommand.Replace("{Value}", srcItem.ScpiValue), cc.BurstSourceQuery, srcItem.ScpiValue);
             }
 
             // 3. Configure Burst Mode (Triggered/Gated)
             bool isGated = false;
-            if (IsBurstModeSupported && !string.IsNullOrEmpty(BurstMode))
+            if (IsBurstModeSupported && !string.IsNullOrEmpty(BurstModeAlias))
             {
-                var modeItem = def.BurstModes.FirstOrDefault(m => m.Name == BurstMode);
+                var modeItem = AwgScpiRepository.FindItem(def.BurstModes, BurstModeAlias);
                 if (modeItem != null)
                 {
-                    Awg.ScpiCommandValidated(cc.BurstModeCommand.Replace("{Value}", modeItem.ScpiValue), cc.BurstModeQuery, modeItem.ScpiValue);
-                    isGated = modeItem.Name.Equals("Gated", StringComparison.OrdinalIgnoreCase);
+                    Validated(cc.BurstModeCommand.Replace("{Value}", modeItem.ScpiValue), cc.BurstModeQuery, modeItem.ScpiValue);
+                    isGated = modeItem.Alias.Equals("Gated", StringComparison.OrdinalIgnoreCase);
                 }
             }
 
@@ -172,39 +231,39 @@ namespace FTS_AWG
             if (!isGated)
             {
                 if (IsCycleCountSupported)
-                    Awg.ScpiCommandValidated(cc.BurstCycleCommand.Replace("{Value}", CycleCount.ToString()), cc.BurstCycleQuery, CycleCount.ToString());
+                    Validated(cc.BurstCycleCommand.Replace("{Value}", CycleCount.ToString()), cc.BurstCycleQuery, CycleCount.ToString());
 
                 if (IsBurstPhaseSupported)
                 {
                     string phaseStr = BurstPhase.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
-                    Awg.ScpiCommandValidated(cc.BurstPhaseCommand.Replace("{Value}", phaseStr), cc.BurstPhaseQuery, phaseStr);
+                    Validated(cc.BurstPhaseCommand.Replace("{Value}", phaseStr), cc.BurstPhaseQuery, phaseStr);
                 }
 
                 if (IsBurstRateSupported)
                 {
                     string rateStr = BurstRate.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
-                    Awg.ScpiCommandValidated(cc.BurstRateCommand.Replace("{Value}", rateStr), cc.BurstRateQuery, rateStr);
+                    Validated(cc.BurstRateCommand.Replace("{Value}", rateStr), cc.BurstRateQuery, rateStr);
                 }
 
                 // 5. Trigger Source Logic
-                if (IsTrigSourceSupported && !string.IsNullOrEmpty(TriggerSource))
+                if (IsTrigSourceSupported && !string.IsNullOrEmpty(TriggerSourceAlias))
                 {
-                    var trigItem = def.TriggerSources.FirstOrDefault(t => t.Name == TriggerSource);
+                    var trigItem = AwgScpiRepository.FindItem(def.TriggerSources, TriggerSourceAlias);
                     if (trigItem != null)
-                        Awg.ScpiCommandValidated(cc.BurstTrigSourceCommand.Replace("{Value}", trigItem.ScpiValue), cc.BurstTrigSourceQuery, trigItem.ScpiValue);
+                        Validated(cc.BurstTrigSourceCommand.Replace("{Value}", trigItem.ScpiValue), cc.BurstTrigSourceQuery, trigItem.ScpiValue);
                 }
             }
             else // Gated Specifics
             {
-                if (IsGatePolaritySupported && !string.IsNullOrEmpty(GatePolarity))
+                if (IsGatePolaritySupported && !string.IsNullOrEmpty(GatePolarityAlias))
                 {
                     // Find the XML item where Name matches the GUI selection
-                    var polItem = def.Polarities.FirstOrDefault(p => p.Name == GatePolarity);
+                    var polItem = AwgScpiRepository.FindItem(def.Polarities, GatePolarityAlias);
 
                     if (polItem != null)
                     {
                         // Replaces {Value} in your command (e.g., "BURS:GATE:POL {Value}")
-                        Awg.ScpiCommandValidated(
+                        Validated(
                             cc.BurstGatePolarityCommand.Replace("{Value}", polItem.ScpiValue),
                             cc.BurstGatePolarityQuery,
                             polItem.ScpiValue
@@ -214,7 +273,7 @@ namespace FTS_AWG
             }
 
             // 6. Final Enable
-            Awg.ScpiCommandValidated(cc.BurstStatOnCommand, cc.BurstStatQuery, cc.BurstStatOn ?? "1");
+            Validated(cc.BurstStatOnCommand, cc.BurstStatQuery, cc.BurstStatOn ?? "1");
             Log.Info($"Burst configured successfully for {Awg.Model}.");
             UpgradeVerdict(Verdict.Pass);
         }

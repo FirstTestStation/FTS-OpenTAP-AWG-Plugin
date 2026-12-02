@@ -1,0 +1,736 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tektronix AFG1000 series Arbitrary Function Generator (AFG1022 / AFG1062)
+  Interface : USB-TMC (VISA), no prompt-based handshaking
+  Reference : AFG1000 Series Programmer Manual (077-1129-02, Rev B) + AFG1000 datasheet for limits
+  Built from the structure and the Alias vocabulary of Keysight_33120A.xml.
+
+  Differences vs 33120A:
+    - OUTP{Channel}:STAT ON/OFF is supported, OUTP:SYNC is not
+    - no SYST:REM / SYST:LOC, no *OPC? / *TST? / *ESR? / *STB? in the manual
+    - ARB data goes to the edit memory (DATA:DATA EMEM), then DATA:COPY USERn,EMEM
+    - sweep ON/OFF uses FREQ:MODE SWE / FIX
+    - phase unit is RAD by default, so DEG is added to every phase command
+  AFG1022: modulation, sweep and burst are available on channel 1 only.
+  ASK / PSK / PWM exist on the AFG1062 only and are not covered by this file.
+-->
+<AwgModels>
+  <Awg Model="AFG1022">
+  <!--
+    Alias = standard name stored in the OpenTAP TapPlan (same vocabulary as Keysight_33120A.xml).
+    Name / Scpi / Description = what the Test Step shows for the selected instrument.
+    {Channel} in the SCPI is replaced by the Channel selected in the test step (SOUR{Channel}:, OUTP{Channel}:).
+    AFG1022: SOURce1 only for AM, FM, FSK, sweep and burst. Datasheet burst count is 1 to 50000.
+  -->
+
+    <!-- USB-TMC through VISA: no prompt-based handshaking -->
+    <CommunicationSettings>
+      <SuccessPrompt></SuccessPrompt>
+      <CommandErrorPrompt></CommandErrorPrompt>
+      <ExecutionErrorPrompt></ExecutionErrorPrompt>
+      <!-- AFG1000 manual documents *WAI only (no *OPC?). Set to true if your hardware accepts *OPC? -->
+      <UseOpcSync>false</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Channels: ChannelCount = output channels, ModChannelCount = channels supporting AM/FM/FSK/Sweep/Burst -->
+      <ChannelCount>2</ChannelCount>
+      <ModChannelCount>1</ModChannelCount>
+
+      <!-- Output control (supported on AFG1000, unlike 33120A) -->
+      <OutputOnCommand>OUTP{Channel}:STAT ON</OutputOnCommand>
+      <OutputOffCommand>OUTP{Channel}:STAT OFF</OutputOffCommand>
+      <OutputQuery>OUTP{Channel}:STAT?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Function -->
+      <FunctionCommand>SOUR{Channel}:FUNC {Waveform}</FunctionCommand>
+      <FunctionQuery>SOUR{Channel}:FUNC?</FunctionQuery>
+
+      <!-- Frequency -->
+      <FrequencyCommand>SOUR{Channel}:FREQ {Value}</FrequencyCommand>
+      <FrequencyQuery>SOUR{Channel}:FREQ?</FrequencyQuery>
+
+      <!-- Amplitude (Vpp). Unit is forced to VPP because the AFG1000 unit can be changed from the front panel -->
+      <AmplitudeCommand>SOUR{Channel}:VOLT {Value}VPP</AmplitudeCommand>
+      <AmplitudeQuery>SOUR{Channel}:VOLT?</AmplitudeQuery>
+
+      <!-- DC Offset -->
+      <OffsetCommand>SOUR{Channel}:VOLT:OFFS {Value}</OffsetCommand>
+      <OffsetQuery>SOUR{Channel}:VOLT:OFFS?</OffsetQuery>
+
+      <!-- Remote / Local: no SYST:REM / SYST:LOC in the AFG1000 manual (left empty) -->
+      <RemoteCommand></RemoteCommand>
+      <LocalCommand></LocalCommand>
+
+      <!-- Output Load Settings -->
+      <OutputLoadCommand>OUTP{Channel}:IMP {Value}</OutputLoadCommand>
+      <OutputLoadQuery>OUTP{Channel}:IMP?</OutputLoadQuery>
+
+      <!-- Sync Output: NOT SUPPORTED on AFG1000 (left empty) -->
+      <SyncOnCommand></SyncOnCommand>
+      <SyncOffCommand></SyncOffCommand>
+      <SyncQuery></SyncQuery>
+      <SyncOnResponse>1</SyncOnResponse>
+      <SyncOffResponse>0</SyncOffResponse>
+
+
+      <!-- ARB Waveform Control (AFG1000 specific).
+           Built-in and user waveforms are all selected with SOUR{Channel}:FUNC, so there is no separate activate command.
+           User slots: USER0 to USER255 plus the edit memory EMEM. -->
+      <ArbSelectCommand>SOUR{Channel}:FUNC {ScpiValue}</ArbSelectCommand>
+      <ArbActivateCommand></ArbActivateCommand>
+      <ArbQuery>SOUR{Channel}:FUNC?</ArbQuery>
+
+      <!-- ARB Upload/Load Commands: waveform is written to the edit memory EMEM, then copied to a USER slot -->
+      <ArbDataCommand>DATA:DATA EMEM,</ArbDataCommand>
+      <ArbCopyCommand>DATA:COPY {Name},EMEM</ArbCopyCommand>
+      <ArbCatalogQuery>DATA:CAT?</ArbCatalogQuery>
+      <ArbDeleteCommand></ArbDeleteCommand>   <!-- no delete command in the manual -->
+      <ArbFreeQuery></ArbFreeQuery>           <!-- no free-memory query in the manual -->
+
+      <!-- NEW (AFG1000): the number of points must be declared in EMEM before DATA:DATA. Needs plugin code support -->
+      <ArbPointsCommand>DATA:POIN EMEM,{Value}</ArbPointsCommand>
+      <ArbPointsQuery>DATA:POIN? EMEM</ArbPointsQuery>
+
+      <!-- ARB DAC Constraints. Datasheet: 14-bit vertical resolution.
+           Range 0 to 16383 and byte order are NOT given in the programmer manual: verify on hardware -->
+      <ArbMinPoints>2</ArbMinPoints>
+      <ArbMaxPoints>8192</ArbMaxPoints>
+      <ArbDacBits>14</ArbDacBits>
+      <ArbDacMin>0</ArbDacMin>
+      <ArbDacMax>16383</ArbDacMax>
+      <ChunkSizeBytes>0</ChunkSizeBytes>  <!-- USB-TMC: no chunking needed -->
+      <ChunkDelayMs>0</ChunkDelayMs>
+
+      <!-- Binary Transfer Byte Order: no FORMat:BORDer in the AFG1000 manual -->
+      <FormatBorderCommand></FormatBorderCommand>
+      <FormatBorderQuery></FormatBorderQuery>
+      <FormatBorderLittleEndian></FormatBorderLittleEndian>
+      <FormatBorderBigEndian></FormatBorderBigEndian>
+
+      <!-- AM Modulation -->
+      <AmStatOnCommand>SOUR{Channel}:AM:STAT ON</AmStatOnCommand>
+      <AmStatOffCommand>SOUR{Channel}:AM:STAT OFF</AmStatOffCommand>
+      <AmStatQuery>SOUR{Channel}:AM:STAT?</AmStatQuery>
+      <AmStatOn>1</AmStatOn>
+      <AmStatOff>0</AmStatOff>
+      <AmSourceCommand>SOUR{Channel}:AM:SOUR {Value}</AmSourceCommand>
+      <AmSourceQuery>SOUR{Channel}:AM:SOUR?</AmSourceQuery>
+      <AmDepthCommand>SOUR{Channel}:AM:DEPT {Value}</AmDepthCommand>
+      <AmDepthQuery>SOUR{Channel}:AM:DEPT?</AmDepthQuery>
+      <AmIntFuncCommand>SOUR{Channel}:AM:INT:FUNC {Value}</AmIntFuncCommand>
+      <AmIntFuncQuery>SOUR{Channel}:AM:INT:FUNC?</AmIntFuncQuery>
+      <AmIntFreqCommand>SOUR{Channel}:AM:INT:FREQ {Value}</AmIntFreqCommand>
+      <AmIntFreqQuery>SOUR{Channel}:AM:INT:FREQ?</AmIntFreqQuery>
+
+      <!-- FM Modulation (source selectable on AFG1000) -->
+      <FmStatOnCommand>SOUR{Channel}:FM:STAT ON</FmStatOnCommand>
+      <FmStatOffCommand>SOUR{Channel}:FM:STAT OFF</FmStatOffCommand>
+      <FmStatQuery>SOUR{Channel}:FM:STAT?</FmStatQuery>
+      <FmSourceCommand>SOUR{Channel}:FM:SOUR {Value}</FmSourceCommand>
+      <FmSourceQuery>SOUR{Channel}:FM:SOUR?</FmSourceQuery>
+      <FmDeviationCommand>SOUR{Channel}:FM:DEV {Value}</FmDeviationCommand>
+      <FmDeviationQuery>SOUR{Channel}:FM:DEV?</FmDeviationQuery>
+      <FmIntFuncCommand>SOUR{Channel}:FM:INT:FUNC {Value}</FmIntFuncCommand>
+      <FmIntFuncQuery>SOUR{Channel}:FM:INT:FUNC?</FmIntFuncQuery>
+      <FmIntFreqCommand>SOUR{Channel}:FM:INT:FREQ {Value}</FmIntFreqCommand>
+      <FmIntFreqQuery>SOUR{Channel}:FM:INT:FREQ?</FmIntFreqQuery>
+
+      <!-- Sweep: no SWEep:STATe on AFG1000, sweep is enabled with FREQ:MODE.
+           Query returns CW|FIX|SWE: the OFF response may be CW or FIX, verify on hardware -->
+      <SweepStatOnCommand>SOUR{Channel}:FREQ:MODE SWE</SweepStatOnCommand>
+      <SweepStatOffCommand>SOUR{Channel}:FREQ:MODE FIX</SweepStatOffCommand>
+      <SweepStatQuery>SOUR{Channel}:FREQ:MODE?</SweepStatQuery>
+      <SweepStatOn>SWE</SweepStatOn>
+      <SweepStatOff>CW</SweepStatOff>
+      <SweepSpacingCommand>SOUR{Channel}:SWE:SPAC {Value}</SweepSpacingCommand>
+      <SweepSpacingQuery>SOUR{Channel}:SWE:SPAC?</SweepSpacingQuery>
+      <SweepStartFreqCommand>SOUR{Channel}:FREQ:STAR {Value}</SweepStartFreqCommand>
+      <SweepStartFreqQuery>SOUR{Channel}:FREQ:STAR?</SweepStartFreqQuery>
+      <SweepStopFreqCommand>SOUR{Channel}:FREQ:STOP {Value}</SweepStopFreqCommand>
+      <SweepStopFreqQuery>SOUR{Channel}:FREQ:STOP?</SweepStopFreqQuery>
+      <SweepTimeCommand>SOUR{Channel}:SWE:TIME {Value}</SweepTimeCommand>
+      <SweepTimeQuery>SOUR{Channel}:SWE:TIME?</SweepTimeQuery>
+      <SweepTrigSourceCommand>SOUR{Channel}:SWE:SOUR {Value}</SweepTrigSourceCommand>
+      <SweepTrigSourceQuery>SOUR{Channel}:SWE:SOUR?</SweepTrigSourceQuery>
+
+      <!-- Pulse: selected through the Function command (Pulse waveform). Only duty cycle exists in the AFG1000 manual -->
+      <PulseFuncCommand></PulseFuncCommand>
+      <PulseFuncQuery></PulseFuncQuery>
+      <PulsePeriodCommand></PulsePeriodCommand>
+      <PulsePeriodQuery></PulsePeriodQuery>
+      <PulseWidthCommand></PulseWidthCommand>
+      <PulseWidthQuery></PulseWidthQuery>
+      <PulseDelayCommand></PulseDelayCommand>
+      <PulseDelayQuery></PulseDelayQuery>
+      <PulsePolarityCommand></PulsePolarityCommand>
+      <PulsePolarityQuery></PulsePolarityQuery>
+      <PulseDutyCycleCommand>SOUR{Channel}:PULS:DCYC {Value}</PulseDutyCycleCommand>
+      <PulseDutyCycleQuery>SOUR{Channel}:PULS:DCYC?</PulseDutyCycleQuery>
+
+      <!-- BURST -->
+      <BurstStatOnCommand>SOUR{Channel}:BURS:STAT ON</BurstStatOnCommand>
+      <BurstStatOffCommand>SOUR{Channel}:BURS:STAT OFF</BurstStatOffCommand>
+      <BurstStatQuery>SOUR{Channel}:BURS:STAT?</BurstStatQuery>
+      <BurstStatOn>1</BurstStatOn>
+      <BurstStatOff>0</BurstStatOff>
+
+      <!-- No separate burst source: BURS:SOUR is the trigger source (see BurstTrigSource below) -->
+      <BurstSourceCommand></BurstSourceCommand>
+      <BurstSourceQuery></BurstSourceQuery>
+
+      <!-- Mode TRIG / GAT -->
+      <BurstModeCommand>SOUR{Channel}:BURS:MODE {Value}</BurstModeCommand>
+      <BurstModeQuery>SOUR{Channel}:BURS:MODE?</BurstModeQuery>
+
+      <!-- Phase: no BURS:PHAS on AFG1000, start phase uses PHAS (DEG forced, default unit is RAD) -->
+      <BurstPhaseCommand>SOUR{Channel}:PHAS {Value}DEG</BurstPhaseCommand>
+      <BurstPhaseQuery>SOUR{Channel}:PHAS?</BurstPhaseQuery>
+      <BurstPhaseMin>0</BurstPhaseMin>
+      <BurstPhaseMax>360</BurstPhaseMax>
+
+      <!-- Cycle count: 1 to 1000000 per manual/datasheet; INF also accepted -->
+      <BurstCycleCommand>SOUR{Channel}:BURS:NCYC {Value}</BurstCycleCommand>
+      <BurstCycleQuery>SOUR{Channel}:BURS:NCYC?</BurstCycleQuery>
+
+      <!-- No burst period/rate command in the AFG1000 manual -->
+      <BurstPeriodCommand></BurstPeriodCommand>
+      <BurstPeriodQuery></BurstPeriodQuery>
+      <BurstRateCommand></BurstRateCommand>
+      <BurstRateQuery></BurstRateQuery>
+
+      <!-- Trigger source (only in Triggered burst mode) -->
+      <BurstTrigSourceCommand>SOUR{Channel}:BURS:SOUR {Value}</BurstTrigSourceCommand>
+      <BurstTrigSourceQuery>SOUR{Channel}:BURS:SOUR?</BurstTrigSourceQuery>
+
+      <!-- No gate polarity command -->
+      <BurstGatePolarityCommand></BurstGatePolarityCommand>
+      <BurstGatePolarityQuery></BurstGatePolarityQuery>
+
+      <!-- FSK -->
+      <FskStatOnCommand>SOUR{Channel}:FSK:STAT ON</FskStatOnCommand>
+      <FskStatOffCommand>SOUR{Channel}:FSK:STAT OFF</FskStatOffCommand>
+      <FskStatQuery>SOUR{Channel}:FSK:STAT?</FskStatQuery>
+      <FskStatOn>1</FskStatOn>
+      <FskStatOff>0</FskStatOff>
+      <FskHopFreqCommand>SOUR{Channel}:FSK:FREQ {Value}</FskHopFreqCommand>
+      <FskHopFreqQuery>SOUR{Channel}:FSK:FREQ?</FskHopFreqQuery>
+      <FskRateCommand>SOUR{Channel}:FSK:INT:RATE {Value}</FskRateCommand>
+      <FskRateQuery>SOUR{Channel}:FSK:INT:RATE?</FskRateQuery>
+      <FskSourceCommand>SOUR{Channel}:FSK:SOUR {Value}</FskSourceCommand>
+      <FskSourceQuery>SOUR{Channel}:FSK:SOUR?</FskSourceQuery>
+
+      <!-- Numeric acceptables between values programmed and value readback -->
+      <ValidationTolerance>1e-4</ValidationTolerance>
+
+    </CommonCommands>
+
+    <!--
+      Waveforms available on the AFG1022.
+      FreqMin/FreqMax in Hz, AmpMin/AmpMax in Vpp (into 50 ohm).
+      Limits from the AFG1000 datasheet: sine 25 MHz, square/pulse 12.5 MHz, ramp 1 MHz, arbitrary/built-in 10 MHz.
+      Built-in names are case sensitive and cannot be abbreviated.
+    -->
+    <Waveforms>
+      <Waveform Name="Sine" Alias="Sine"         ScpiValue="SIN"      IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="25E6" AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Square" Alias="Square"     ScpiValue="SQU"      IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="12.5E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Pulse" Alias="Pulse"       ScpiValue="PULS"     IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="12.5E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Ramp Up" Alias="RampUp"    ScpiValue="RAMP"     IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="1E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Noise" Alias="Noise"       ScpiValue="PRN"      IsArb="false" ArbType="None"    Unit="Hz" FreqMin="0"    FreqMax="0"      AmpMin="0.001" AmpMax="10.0" />
+
+      <!-- Built-in shapes selected with the Function command only (same command as standard waveforms) -->
+      <Waveform Name="Triangle" Alias="Triangle" ScpiValue="Triangle" IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="10E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="DC" Alias="DC"             ScpiValue="DC"       IsArb="false" ArbType="None"    Unit="Hz" FreqMin="0"    FreqMax="0"      AmpMin="0.0"   AmpMax="0.0"  />
+
+      <!-- Built-in ARB waveforms -->
+      <Waveform Name="Sinc" Alias="Sinc"         ScpiValue="Sinc"     IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="10E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Neg Ramp" Alias="NegRamp"  ScpiValue="NegRamp"  IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="10E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Exp Rise" Alias="ExpRise"  ScpiValue="ExpRise"  IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="10E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Exp Fall" Alias="ExpFall"  ScpiValue="ExpDecay" IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="10E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Cardiac" Alias="Cardiac"   ScpiValue="Cardiac"  IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="10E6"  AmpMin="0.001" AmpMax="10.0" />
+
+      <!-- Custom ARB: ScpiValue is empty, user provides USER0 to USER255 (or EMEM) at runtime -->
+      <Waveform Name="Custom ARB" Alias="CustomArb" ScpiValue=""      IsArb="true"  ArbType="Custom"  Unit="Hz" FreqMin="1E-6" FreqMax="10E6"  AmpMin="0.001" AmpMax="10.0" />
+    </Waveforms>
+
+    <!-- Internal modulating functions: SIN, SQU, RAMP, PRN, USERn, EMEM, EFIL -->
+    <AM_Internal_Functions>
+      <Function Name="Sine" Alias="Sine"         ScpiValue="SIN"  Description="Sinusoidal AM modulation" />
+      <Function Name="Square" Alias="Square"     ScpiValue="SQU"  Description="Square AM modulation" />
+      <Function Name="Triangle" Alias="Triangle" ScpiValue="Triangle" Description="Triangle AM modulation (built-in shape name, not abbreviable)" />
+      <Function Name="Ramp" Alias="Ramp"         ScpiValue="RAMP" Description="Ramp AM modulation" />
+      <Function Name="Noise" Alias="Noise"       ScpiValue="PRN"  Description="Noise AM modulation" />
+      <Function Name="User" Alias="User"         ScpiValue=""     Description="User-defined modulation: USER0 to USER255 or EMEM" IsUser="true" />
+    </AM_Internal_Functions>
+
+    <FM_Internal_Functions>
+      <Function Name="Sine" Alias="Sine"         ScpiValue="SIN"  Description="Sinusoidal FM modulation" />
+      <Function Name="Square" Alias="Square"     ScpiValue="SQU"  Description="Square FM modulation" />
+      <Function Name="Triangle" Alias="Triangle" ScpiValue="Triangle" Description="Triangle FM modulation (built-in shape name, not abbreviable)" />
+      <Function Name="Ramp" Alias="Ramp"         ScpiValue="RAMP" Description="Ramp FM modulation" />
+      <Function Name="Noise" Alias="Noise"       ScpiValue="PRN"  Description="Noise FM modulation" />
+      <Function Name="User" Alias="User"         ScpiValue=""     Description="User-defined modulation: USER0 to USER255 or EMEM" IsUser="true" />
+    </FM_Internal_Functions>
+
+    <BurstModes>
+      <Mode Name="Triggered" Alias="Triggered" ScpiValue="TRIG" Description="Outputs N cycles per trigger event." />
+      <Mode Name="Gated" Alias="Gated"         ScpiValue="GAT"  Description="Outputs continuously while gate signal is active." />
+    </BurstModes>
+
+    <!-- BurstSourceCommand is empty on AFG1000: the burst trigger source is handled by TriggerSources below -->
+    <BurstSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="TIM" Description="Internal timer source." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="External BNC trigger input." />
+    </BurstSources>
+
+    <FskModulationSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="INT" Description="Uses the internal oscillator of the AWG." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Uses the external modulation signal from the BNC input." />
+    </FskModulationSources>
+
+    <AmModulationSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="INT" Description="Uses the internal modulation oscillator." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Uses the external modulation signal from the BNC input." />
+    </AmModulationSources>
+
+    <FmModulationSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="INT" Description="Uses the internal modulation oscillator." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Uses the external modulation signal from the BNC input." />
+    </FmModulationSources>
+
+
+    <!-- Response: INF is returned as 9.9E+37 -->
+    <OutputLoads>
+      <Load Name="50Ω" Alias="50Ohm"   ScpiValue="50"  Response="50"      Description="Standard 50 ohm termination" />
+      <Load Name="High-Z" Alias="HighZ" ScpiValue="INF" Response="9.9E+37" Description="High impedance / open circuit" />
+    </OutputLoads>
+
+
+    <!-- AFG1000 trigger sources (sweep and burst): TIMer, MANual, EXTernal.
+         Bus is mapped to MAN: with a manual source the trigger can be sent with *TRG (verify on hardware) -->
+    <TriggerSources>
+      <Source Name="Timer" Alias="Internal" ScpiValue="TIM" Description="Internal timer trigger" />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Rear BNC input trigger" />
+      <Source Name="Manual" Alias="Bus"        ScpiValue="MAN" Description="Manual trigger, software trigger with *TRG" />
+    </TriggerSources>
+
+    <!-- Polarity: not available on AFG1000 -->
+    <Polarities>
+    </Polarities>
+
+    <SweepSpacings>
+      <Mode Name="Linear" Alias="Linear"           ScpiValue="LIN" Description="Linear frequency spacing" />
+      <Mode Name="Logarithmic" Alias="Logarithmic" ScpiValue="LOG" Description="Logarithmic frequency spacing" />
+    </SweepSpacings>
+
+
+    <!-- Single-shot commands (no parameter) -->
+    <Commands>
+      <Command Name="*RST" Alias="Reset"           Scpi="*RST" Description="Reset instrument to factory defaults" />
+      <Command Name="*CLS" Alias="ClearStatus"     Scpi="*CLS" Description="Clear status registers and error queue" />
+      <Command Name="*TRG" Alias="SoftwareTrigger" Scpi="*TRG" Description="Force a trigger event" />
+      <Command Name="*WAI" Alias="Wait"            Scpi="*WAI" Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands: {Value} is substituted at run time -->
+    <CommandsWithParam>
+      <Command Name="SAVE 0 to 31" Alias="SaveState"     Scpi="*SAV {Value}" Description="Saves the current instrument state to the specified memory slot (0-31)."            ParamLabel="" />
+      <Command Name="RECAL 0 to 31" Alias="RecallState"  Scpi="*RCL {Value}" Description="Recalls a previously saved instrument state from the specified memory slot (0-31)." ParamLabel="" />
+
+      <Command Name="FREQ" Alias="Frequency"    Scpi="SOUR{Channel}:FREQ {Value}"      Description="Set frequency (Hz)"              ParamLabel="Frequency (Hz)" />
+      <Command Name="VOLT" Alias="Amplitude"    Scpi="SOUR{Channel}:VOLT {Value}VPP"   Description="Set amplitude (Vpp)"             ParamLabel="Amplitude (Vpp)" />
+      <Command Name="VOLT:OFFS" Alias="Offset"  Scpi="SOUR{Channel}:VOLT:OFFS {Value}" Description="Set DC offset (V)"               ParamLabel="Offset (V)" />
+
+      <Command Name="OUTP:IMP" Alias="OutputLoad" Scpi="OUTP{Channel}:IMP {Value}"     Description="Set output load impedance (ohm or INF)" ParamLabel="Load (Ω or INF)" />
+      <Command Name="PHAS" Alias="Phase"        Scpi="SOUR{Channel}:PHAS {Value}DEG"   Description="Set waveform phase offset (degrees)" ParamLabel="Phase (°)" />
+    </CommandsWithParam>
+
+    <!-- Queries -->
+    <Queries>
+      <Query Name="*IDN?" Alias="Identification" Scpi="*IDN?"      Description="Identify instrument (manufacturer, model, serial, firmware)" />
+      <Query Name="SYST:ERR?" Alias="ErrorQuery" Scpi="SYST:ERR?"  Description="Read and clear next error from queue" />
+      <Query Name="FUNC?" Alias="Function"       Scpi="SOUR{Channel}:FUNC?" Description="Query active waveform function" />
+      <Query Name="FREQ?" Alias="Frequency"      Scpi="SOUR{Channel}:FREQ?" Description="Query output frequency (Hz)" />
+      <Query Name="VOLT?" Alias="Amplitude"      Scpi="SOUR{Channel}:VOLT?" Description="Query output amplitude (Vpp)" />
+      <Query Name="VOLT:OFFS?" Alias="Offset"    Scpi="SOUR{Channel}:VOLT:OFFS?" Description="Query DC offset (V)" />
+
+      <!-- ARB Data Queries -->
+      <Query Name="DATA:CAT?" Alias="WaveformCatalog" Scpi="DATA:CAT?" Description="List user waveform memory and edit memory" />
+      <Query Name="FUNC?" Alias="ArbSelected"    Scpi="SOUR{Channel}:FUNC?" Description="Query currently selected waveform (USERn, EMEM or built-in name)" />
+
+      <!-- Output Queries -->
+      <Query Name="OUTP:IMP?" Alias="OutputLoad" Scpi="OUTP{Channel}:IMP?" Description="Query output load impedance" />
+
+      <Query Name="BURS:STAT?" Alias="BurstState"  Scpi="SOUR{Channel}:BURS:STAT?" Description="Query burst mode state" />
+      <Query Name="BURS:NCYC?" Alias="BurstCycles" Scpi="SOUR{Channel}:BURS:NCYC?" Description="Query burst cycle count" />
+      <Query Name="FREQ:MODE?" Alias="SweepState"  Scpi="SOUR{Channel}:FREQ:MODE?" Description="Query sweep state (CW or SWE)" />
+      <Query Name="SWE:TIME?" Alias="SweepTime"    Scpi="SOUR{Channel}:SWE:TIME?"   Description="Query sweep time (s)" />
+      <Query Name="AM:STAT?" Alias="AmState"       Scpi="SOUR{Channel}:AM:STAT?"    Description="Query AM modulation state" />
+      <Query Name="FM:STAT?" Alias="FmState"       Scpi="SOUR{Channel}:FM:STAT?"    Description="Query FM modulation state" />
+      <Query Name="PHAS?" Alias="Phase"            Scpi="SOUR{Channel}:PHAS?"       Description="Query waveform phase offset (returned in radians)" />
+    </Queries>
+
+  </Awg>
+
+  <Awg Model="AFG1062">
+  <!--
+    Alias = standard name stored in the OpenTAP TapPlan (same vocabulary as Keysight_33120A.xml).
+    Name / Scpi / Description = what the Test Step shows for the selected instrument.
+    {Channel} in the SCPI is replaced by the Channel selected in the test step (SOUR{Channel}:, OUTP{Channel}:).
+    AFG1062: both channels support modulation, sweep and burst.
+  -->
+
+    <!-- USB-TMC through VISA: no prompt-based handshaking -->
+    <CommunicationSettings>
+      <SuccessPrompt></SuccessPrompt>
+      <CommandErrorPrompt></CommandErrorPrompt>
+      <ExecutionErrorPrompt></ExecutionErrorPrompt>
+      <!-- AFG1000 manual documents *WAI only (no *OPC?). Set to true if your hardware accepts *OPC? -->
+      <UseOpcSync>false</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Channels: ChannelCount = output channels, ModChannelCount = channels supporting AM/FM/FSK/Sweep/Burst -->
+      <ChannelCount>2</ChannelCount>
+      <ModChannelCount>2</ModChannelCount>
+
+      <!-- Output control (supported on AFG1000, unlike 33120A) -->
+      <OutputOnCommand>OUTP{Channel}:STAT ON</OutputOnCommand>
+      <OutputOffCommand>OUTP{Channel}:STAT OFF</OutputOffCommand>
+      <OutputQuery>OUTP{Channel}:STAT?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Function -->
+      <FunctionCommand>SOUR{Channel}:FUNC {Waveform}</FunctionCommand>
+      <FunctionQuery>SOUR{Channel}:FUNC?</FunctionQuery>
+
+      <!-- Frequency -->
+      <FrequencyCommand>SOUR{Channel}:FREQ {Value}</FrequencyCommand>
+      <FrequencyQuery>SOUR{Channel}:FREQ?</FrequencyQuery>
+
+      <!-- Amplitude (Vpp). Unit is forced to VPP because the AFG1000 unit can be changed from the front panel -->
+      <AmplitudeCommand>SOUR{Channel}:VOLT {Value}VPP</AmplitudeCommand>
+      <AmplitudeQuery>SOUR{Channel}:VOLT?</AmplitudeQuery>
+
+      <!-- DC Offset -->
+      <OffsetCommand>SOUR{Channel}:VOLT:OFFS {Value}</OffsetCommand>
+      <OffsetQuery>SOUR{Channel}:VOLT:OFFS?</OffsetQuery>
+
+      <!-- Remote / Local: no SYST:REM / SYST:LOC in the AFG1000 manual (left empty) -->
+      <RemoteCommand></RemoteCommand>
+      <LocalCommand></LocalCommand>
+
+      <!-- Output Load Settings -->
+      <OutputLoadCommand>OUTP{Channel}:IMP {Value}</OutputLoadCommand>
+      <OutputLoadQuery>OUTP{Channel}:IMP?</OutputLoadQuery>
+
+      <!-- Sync Output: NOT SUPPORTED on AFG1000 (left empty) -->
+      <SyncOnCommand></SyncOnCommand>
+      <SyncOffCommand></SyncOffCommand>
+      <SyncQuery></SyncQuery>
+      <SyncOnResponse>1</SyncOnResponse>
+      <SyncOffResponse>0</SyncOffResponse>
+
+
+      <!-- ARB Waveform Control (AFG1000 specific).
+           Built-in and user waveforms are all selected with SOUR{Channel}:FUNC, so there is no separate activate command.
+           User slots: USER0 to USER31 plus the edit memory EMEM. -->
+      <ArbSelectCommand>SOUR{Channel}:FUNC {ScpiValue}</ArbSelectCommand>
+      <ArbActivateCommand></ArbActivateCommand>
+      <ArbQuery>SOUR{Channel}:FUNC?</ArbQuery>
+
+      <!-- ARB Upload/Load Commands: waveform is written to the edit memory EMEM, then copied to a USER slot -->
+      <ArbDataCommand>DATA:DATA EMEM,</ArbDataCommand>
+      <ArbCopyCommand>DATA:COPY {Name},EMEM</ArbCopyCommand>
+      <ArbCatalogQuery>DATA:CAT?</ArbCatalogQuery>
+      <ArbDeleteCommand></ArbDeleteCommand>   <!-- no delete command in the manual -->
+      <ArbFreeQuery></ArbFreeQuery>           <!-- no free-memory query in the manual -->
+
+      <!-- NEW (AFG1000): the number of points must be declared in EMEM before DATA:DATA. Needs plugin code support -->
+      <ArbPointsCommand>DATA:POIN EMEM,{Value}</ArbPointsCommand>
+      <ArbPointsQuery>DATA:POIN? EMEM</ArbPointsQuery>
+
+      <!-- ARB DAC Constraints. Datasheet: 14-bit vertical resolution.
+           Range 0 to 16383 and byte order are NOT given in the programmer manual: verify on hardware -->
+      <ArbMinPoints>2</ArbMinPoints>
+      <ArbMaxPoints>1048576</ArbMaxPoints>
+      <ArbDacBits>14</ArbDacBits>
+      <ArbDacMin>0</ArbDacMin>
+      <ArbDacMax>16383</ArbDacMax>
+      <ChunkSizeBytes>0</ChunkSizeBytes>  <!-- USB-TMC: no chunking needed -->
+      <ChunkDelayMs>0</ChunkDelayMs>
+
+      <!-- Binary Transfer Byte Order: no FORMat:BORDer in the AFG1000 manual -->
+      <FormatBorderCommand></FormatBorderCommand>
+      <FormatBorderQuery></FormatBorderQuery>
+      <FormatBorderLittleEndian></FormatBorderLittleEndian>
+      <FormatBorderBigEndian></FormatBorderBigEndian>
+
+      <!-- AM Modulation -->
+      <AmStatOnCommand>SOUR{Channel}:AM:STAT ON</AmStatOnCommand>
+      <AmStatOffCommand>SOUR{Channel}:AM:STAT OFF</AmStatOffCommand>
+      <AmStatQuery>SOUR{Channel}:AM:STAT?</AmStatQuery>
+      <AmStatOn>1</AmStatOn>
+      <AmStatOff>0</AmStatOff>
+      <AmSourceCommand>SOUR{Channel}:AM:SOUR {Value}</AmSourceCommand>
+      <AmSourceQuery>SOUR{Channel}:AM:SOUR?</AmSourceQuery>
+      <AmDepthCommand>SOUR{Channel}:AM:DEPT {Value}</AmDepthCommand>
+      <AmDepthQuery>SOUR{Channel}:AM:DEPT?</AmDepthQuery>
+      <AmIntFuncCommand>SOUR{Channel}:AM:INT:FUNC {Value}</AmIntFuncCommand>
+      <AmIntFuncQuery>SOUR{Channel}:AM:INT:FUNC?</AmIntFuncQuery>
+      <AmIntFreqCommand>SOUR{Channel}:AM:INT:FREQ {Value}</AmIntFreqCommand>
+      <AmIntFreqQuery>SOUR{Channel}:AM:INT:FREQ?</AmIntFreqQuery>
+
+      <!-- FM Modulation (source selectable on AFG1000) -->
+      <FmStatOnCommand>SOUR{Channel}:FM:STAT ON</FmStatOnCommand>
+      <FmStatOffCommand>SOUR{Channel}:FM:STAT OFF</FmStatOffCommand>
+      <FmStatQuery>SOUR{Channel}:FM:STAT?</FmStatQuery>
+      <FmSourceCommand>SOUR{Channel}:FM:SOUR {Value}</FmSourceCommand>
+      <FmSourceQuery>SOUR{Channel}:FM:SOUR?</FmSourceQuery>
+      <FmDeviationCommand>SOUR{Channel}:FM:DEV {Value}</FmDeviationCommand>
+      <FmDeviationQuery>SOUR{Channel}:FM:DEV?</FmDeviationQuery>
+      <FmIntFuncCommand>SOUR{Channel}:FM:INT:FUNC {Value}</FmIntFuncCommand>
+      <FmIntFuncQuery>SOUR{Channel}:FM:INT:FUNC?</FmIntFuncQuery>
+      <FmIntFreqCommand>SOUR{Channel}:FM:INT:FREQ {Value}</FmIntFreqCommand>
+      <FmIntFreqQuery>SOUR{Channel}:FM:INT:FREQ?</FmIntFreqQuery>
+
+      <!-- Sweep: no SWEep:STATe on AFG1000, sweep is enabled with FREQ:MODE.
+           Query returns CW|FIX|SWE: the OFF response may be CW or FIX, verify on hardware -->
+      <SweepStatOnCommand>SOUR{Channel}:FREQ:MODE SWE</SweepStatOnCommand>
+      <SweepStatOffCommand>SOUR{Channel}:FREQ:MODE FIX</SweepStatOffCommand>
+      <SweepStatQuery>SOUR{Channel}:FREQ:MODE?</SweepStatQuery>
+      <SweepStatOn>SWE</SweepStatOn>
+      <SweepStatOff>CW</SweepStatOff>
+      <SweepSpacingCommand>SOUR{Channel}:SWE:SPAC {Value}</SweepSpacingCommand>
+      <SweepSpacingQuery>SOUR{Channel}:SWE:SPAC?</SweepSpacingQuery>
+      <SweepStartFreqCommand>SOUR{Channel}:FREQ:STAR {Value}</SweepStartFreqCommand>
+      <SweepStartFreqQuery>SOUR{Channel}:FREQ:STAR?</SweepStartFreqQuery>
+      <SweepStopFreqCommand>SOUR{Channel}:FREQ:STOP {Value}</SweepStopFreqCommand>
+      <SweepStopFreqQuery>SOUR{Channel}:FREQ:STOP?</SweepStopFreqQuery>
+      <SweepTimeCommand>SOUR{Channel}:SWE:TIME {Value}</SweepTimeCommand>
+      <SweepTimeQuery>SOUR{Channel}:SWE:TIME?</SweepTimeQuery>
+      <SweepTrigSourceCommand>SOUR{Channel}:SWE:SOUR {Value}</SweepTrigSourceCommand>
+      <SweepTrigSourceQuery>SOUR{Channel}:SWE:SOUR?</SweepTrigSourceQuery>
+
+      <!-- Pulse: selected through the Function command (Pulse waveform). Only duty cycle exists in the AFG1000 manual -->
+      <PulseFuncCommand></PulseFuncCommand>
+      <PulseFuncQuery></PulseFuncQuery>
+      <PulsePeriodCommand></PulsePeriodCommand>
+      <PulsePeriodQuery></PulsePeriodQuery>
+      <PulseWidthCommand></PulseWidthCommand>
+      <PulseWidthQuery></PulseWidthQuery>
+      <PulseDelayCommand></PulseDelayCommand>
+      <PulseDelayQuery></PulseDelayQuery>
+      <PulsePolarityCommand></PulsePolarityCommand>
+      <PulsePolarityQuery></PulsePolarityQuery>
+      <PulseDutyCycleCommand>SOUR{Channel}:PULS:DCYC {Value}</PulseDutyCycleCommand>
+      <PulseDutyCycleQuery>SOUR{Channel}:PULS:DCYC?</PulseDutyCycleQuery>
+
+      <!-- BURST -->
+      <BurstStatOnCommand>SOUR{Channel}:BURS:STAT ON</BurstStatOnCommand>
+      <BurstStatOffCommand>SOUR{Channel}:BURS:STAT OFF</BurstStatOffCommand>
+      <BurstStatQuery>SOUR{Channel}:BURS:STAT?</BurstStatQuery>
+      <BurstStatOn>1</BurstStatOn>
+      <BurstStatOff>0</BurstStatOff>
+
+      <!-- No separate burst source: BURS:SOUR is the trigger source (see BurstTrigSource below) -->
+      <BurstSourceCommand></BurstSourceCommand>
+      <BurstSourceQuery></BurstSourceQuery>
+
+      <!-- Mode TRIG / GAT -->
+      <BurstModeCommand>SOUR{Channel}:BURS:MODE {Value}</BurstModeCommand>
+      <BurstModeQuery>SOUR{Channel}:BURS:MODE?</BurstModeQuery>
+
+      <!-- Phase: no BURS:PHAS on AFG1000, start phase uses PHAS (DEG forced, default unit is RAD) -->
+      <BurstPhaseCommand>SOUR{Channel}:PHAS {Value}DEG</BurstPhaseCommand>
+      <BurstPhaseQuery>SOUR{Channel}:PHAS?</BurstPhaseQuery>
+      <BurstPhaseMin>0</BurstPhaseMin>
+      <BurstPhaseMax>360</BurstPhaseMax>
+
+      <!-- Cycle count: 1 to 1000000 per manual/datasheet; INF also accepted -->
+      <BurstCycleCommand>SOUR{Channel}:BURS:NCYC {Value}</BurstCycleCommand>
+      <BurstCycleQuery>SOUR{Channel}:BURS:NCYC?</BurstCycleQuery>
+
+      <!-- No burst period/rate command in the AFG1000 manual -->
+      <BurstPeriodCommand></BurstPeriodCommand>
+      <BurstPeriodQuery></BurstPeriodQuery>
+      <BurstRateCommand></BurstRateCommand>
+      <BurstRateQuery></BurstRateQuery>
+
+      <!-- Trigger source (only in Triggered burst mode) -->
+      <BurstTrigSourceCommand>SOUR{Channel}:BURS:SOUR {Value}</BurstTrigSourceCommand>
+      <BurstTrigSourceQuery>SOUR{Channel}:BURS:SOUR?</BurstTrigSourceQuery>
+
+      <!-- No gate polarity command -->
+      <BurstGatePolarityCommand></BurstGatePolarityCommand>
+      <BurstGatePolarityQuery></BurstGatePolarityQuery>
+
+      <!-- FSK -->
+      <FskStatOnCommand>SOUR{Channel}:FSK:STAT ON</FskStatOnCommand>
+      <FskStatOffCommand>SOUR{Channel}:FSK:STAT OFF</FskStatOffCommand>
+      <FskStatQuery>SOUR{Channel}:FSK:STAT?</FskStatQuery>
+      <FskStatOn>1</FskStatOn>
+      <FskStatOff>0</FskStatOff>
+      <FskHopFreqCommand>SOUR{Channel}:FSK:FREQ {Value}</FskHopFreqCommand>
+      <FskHopFreqQuery>SOUR{Channel}:FSK:FREQ?</FskHopFreqQuery>
+      <FskRateCommand>SOUR{Channel}:FSK:INT:RATE {Value}</FskRateCommand>
+      <FskRateQuery>SOUR{Channel}:FSK:INT:RATE?</FskRateQuery>
+      <FskSourceCommand>SOUR{Channel}:FSK:SOUR {Value}</FskSourceCommand>
+      <FskSourceQuery>SOUR{Channel}:FSK:SOUR?</FskSourceQuery>
+
+      <!-- Numeric acceptables between values programmed and value readback -->
+      <ValidationTolerance>1e-4</ValidationTolerance>
+
+    </CommonCommands>
+
+    <!--
+      Waveforms available on the AFG1062.
+      FreqMin/FreqMax in Hz, AmpMin/AmpMax in Vpp (into 50 ohm).
+      Limits from the AFG1000 datasheet: sine 60 MHz, square/pulse 30 MHz, ramp 2 MHz, arbitrary/built-in 30 MHz.
+      Built-in names are case sensitive and cannot be abbreviated.
+    -->
+    <Waveforms>
+      <Waveform Name="Sine" Alias="Sine"         ScpiValue="SIN"      IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="60E6" AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Square" Alias="Square"     ScpiValue="SQU"      IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Pulse" Alias="Pulse"       ScpiValue="PULS"     IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Ramp Up" Alias="RampUp"    ScpiValue="RAMP"     IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="2E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Noise" Alias="Noise"       ScpiValue="PRN"      IsArb="false" ArbType="None"    Unit="Hz" FreqMin="0"    FreqMax="0"      AmpMin="0.001" AmpMax="10.0" />
+
+      <!-- Built-in shapes selected with the Function command only (same command as standard waveforms) -->
+      <Waveform Name="Triangle" Alias="Triangle" ScpiValue="Triangle" IsArb="false" ArbType="None"    Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="DC" Alias="DC"             ScpiValue="DC"       IsArb="false" ArbType="None"    Unit="Hz" FreqMin="0"    FreqMax="0"      AmpMin="0.0"   AmpMax="0.0"  />
+
+      <!-- Built-in ARB waveforms -->
+      <Waveform Name="Sinc" Alias="Sinc"         ScpiValue="Sinc"     IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Neg Ramp" Alias="NegRamp"  ScpiValue="NegRamp"  IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Exp Rise" Alias="ExpRise"  ScpiValue="ExpRise"  IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Exp Fall" Alias="ExpFall"  ScpiValue="ExpDecay" IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+      <Waveform Name="Cardiac" Alias="Cardiac"   ScpiValue="Cardiac"  IsArb="true"  ArbType="BuiltIn" Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+
+      <!-- Custom ARB: ScpiValue is empty, user provides USER0 to USER31 (or EMEM) at runtime -->
+      <Waveform Name="Custom ARB" Alias="CustomArb" ScpiValue=""      IsArb="true"  ArbType="Custom"  Unit="Hz" FreqMin="1E-6" FreqMax="30E6"  AmpMin="0.001" AmpMax="10.0" />
+    </Waveforms>
+
+    <!-- Internal modulating functions: SIN, SQU, RAMP, PRN, USERn, EMEM, EFIL -->
+    <AM_Internal_Functions>
+      <Function Name="Sine" Alias="Sine"         ScpiValue="SIN"  Description="Sinusoidal AM modulation" />
+      <Function Name="Square" Alias="Square"     ScpiValue="SQU"  Description="Square AM modulation" />
+      <Function Name="Triangle" Alias="Triangle" ScpiValue="Triangle" Description="Triangle AM modulation (built-in shape name, not abbreviable)" />
+      <Function Name="Ramp" Alias="Ramp"         ScpiValue="RAMP" Description="Ramp AM modulation" />
+      <Function Name="Noise" Alias="Noise"       ScpiValue="PRN"  Description="Noise AM modulation" />
+      <Function Name="User" Alias="User"         ScpiValue=""     Description="User-defined modulation: USER0 to USER31 or EMEM" IsUser="true" />
+    </AM_Internal_Functions>
+
+    <FM_Internal_Functions>
+      <Function Name="Sine" Alias="Sine"         ScpiValue="SIN"  Description="Sinusoidal FM modulation" />
+      <Function Name="Square" Alias="Square"     ScpiValue="SQU"  Description="Square FM modulation" />
+      <Function Name="Triangle" Alias="Triangle" ScpiValue="Triangle" Description="Triangle FM modulation (built-in shape name, not abbreviable)" />
+      <Function Name="Ramp" Alias="Ramp"         ScpiValue="RAMP" Description="Ramp FM modulation" />
+      <Function Name="Noise" Alias="Noise"       ScpiValue="PRN"  Description="Noise FM modulation" />
+      <Function Name="User" Alias="User"         ScpiValue=""     Description="User-defined modulation: USER0 to USER31 or EMEM" IsUser="true" />
+    </FM_Internal_Functions>
+
+    <BurstModes>
+      <Mode Name="Triggered" Alias="Triggered" ScpiValue="TRIG" Description="Outputs N cycles per trigger event." />
+      <Mode Name="Gated" Alias="Gated"         ScpiValue="GAT"  Description="Outputs continuously while gate signal is active." />
+    </BurstModes>
+
+    <!-- BurstSourceCommand is empty on AFG1000: the burst trigger source is handled by TriggerSources below -->
+    <BurstSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="TIM" Description="Internal timer source." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="External BNC trigger input." />
+    </BurstSources>
+
+    <FskModulationSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="INT" Description="Uses the internal oscillator of the AWG." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Uses the external modulation signal from the BNC input." />
+    </FskModulationSources>
+
+    <AmModulationSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="INT" Description="Uses the internal modulation oscillator." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Uses the external modulation signal from the BNC input." />
+    </AmModulationSources>
+
+    <FmModulationSources>
+      <Source Name="Internal" Alias="Internal" ScpiValue="INT" Description="Uses the internal modulation oscillator." />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Uses the external modulation signal from the BNC input." />
+    </FmModulationSources>
+
+
+    <!-- Response: INF is returned as 9.9E+37 -->
+    <OutputLoads>
+      <Load Name="50Ω" Alias="50Ohm"   ScpiValue="50"  Response="50"      Description="Standard 50 ohm termination" />
+      <Load Name="High-Z" Alias="HighZ" ScpiValue="INF" Response="9.9E+37" Description="High impedance / open circuit" />
+    </OutputLoads>
+
+
+    <!-- AFG1000 trigger sources (sweep and burst): TIMer, MANual, EXTernal.
+         Bus is mapped to MAN: with a manual source the trigger can be sent with *TRG (verify on hardware) -->
+    <TriggerSources>
+      <Source Name="Timer" Alias="Internal" ScpiValue="TIM" Description="Internal timer trigger" />
+      <Source Name="External" Alias="External" ScpiValue="EXT" Description="Rear BNC input trigger" />
+      <Source Name="Manual" Alias="Bus"        ScpiValue="MAN" Description="Manual trigger, software trigger with *TRG" />
+    </TriggerSources>
+
+    <!-- Polarity: not available on AFG1000 -->
+    <Polarities>
+    </Polarities>
+
+    <SweepSpacings>
+      <Mode Name="Linear" Alias="Linear"           ScpiValue="LIN" Description="Linear frequency spacing" />
+      <Mode Name="Logarithmic" Alias="Logarithmic" ScpiValue="LOG" Description="Logarithmic frequency spacing" />
+    </SweepSpacings>
+
+
+    <!-- Single-shot commands (no parameter) -->
+    <Commands>
+      <Command Name="*RST" Alias="Reset"           Scpi="*RST" Description="Reset instrument to factory defaults" />
+      <Command Name="*CLS" Alias="ClearStatus"     Scpi="*CLS" Description="Clear status registers and error queue" />
+      <Command Name="*TRG" Alias="SoftwareTrigger" Scpi="*TRG" Description="Force a trigger event" />
+      <Command Name="*WAI" Alias="Wait"            Scpi="*WAI" Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands: {Value} is substituted at run time -->
+    <CommandsWithParam>
+      <Command Name="SAVE 0 to 31" Alias="SaveState"     Scpi="*SAV {Value}" Description="Saves the current instrument state to the specified memory slot (0-31)."            ParamLabel="" />
+      <Command Name="RECAL 0 to 31" Alias="RecallState"  Scpi="*RCL {Value}" Description="Recalls a previously saved instrument state from the specified memory slot (0-31)." ParamLabel="" />
+
+      <Command Name="FREQ" Alias="Frequency"    Scpi="SOUR{Channel}:FREQ {Value}"      Description="Set frequency (Hz)"              ParamLabel="Frequency (Hz)" />
+      <Command Name="VOLT" Alias="Amplitude"    Scpi="SOUR{Channel}:VOLT {Value}VPP"   Description="Set amplitude (Vpp)"             ParamLabel="Amplitude (Vpp)" />
+      <Command Name="VOLT:OFFS" Alias="Offset"  Scpi="SOUR{Channel}:VOLT:OFFS {Value}" Description="Set DC offset (V)"               ParamLabel="Offset (V)" />
+
+      <Command Name="OUTP:IMP" Alias="OutputLoad" Scpi="OUTP{Channel}:IMP {Value}"     Description="Set output load impedance (ohm or INF)" ParamLabel="Load (Ω or INF)" />
+      <Command Name="PHAS" Alias="Phase"        Scpi="SOUR{Channel}:PHAS {Value}DEG"   Description="Set waveform phase offset (degrees)" ParamLabel="Phase (°)" />
+    </CommandsWithParam>
+
+    <!-- Queries -->
+    <Queries>
+      <Query Name="*IDN?" Alias="Identification" Scpi="*IDN?"      Description="Identify instrument (manufacturer, model, serial, firmware)" />
+      <Query Name="SYST:ERR?" Alias="ErrorQuery" Scpi="SYST:ERR?"  Description="Read and clear next error from queue" />
+      <Query Name="FUNC?" Alias="Function"       Scpi="SOUR{Channel}:FUNC?" Description="Query active waveform function" />
+      <Query Name="FREQ?" Alias="Frequency"      Scpi="SOUR{Channel}:FREQ?" Description="Query output frequency (Hz)" />
+      <Query Name="VOLT?" Alias="Amplitude"      Scpi="SOUR{Channel}:VOLT?" Description="Query output amplitude (Vpp)" />
+      <Query Name="VOLT:OFFS?" Alias="Offset"    Scpi="SOUR{Channel}:VOLT:OFFS?" Description="Query DC offset (V)" />
+
+      <!-- ARB Data Queries -->
+      <Query Name="DATA:CAT?" Alias="WaveformCatalog" Scpi="DATA:CAT?" Description="List user waveform memory and edit memory" />
+      <Query Name="FUNC?" Alias="ArbSelected"    Scpi="SOUR{Channel}:FUNC?" Description="Query currently selected waveform (USERn, EMEM or built-in name)" />
+
+      <!-- Output Queries -->
+      <Query Name="OUTP:IMP?" Alias="OutputLoad" Scpi="OUTP{Channel}:IMP?" Description="Query output load impedance" />
+
+      <Query Name="BURS:STAT?" Alias="BurstState"  Scpi="SOUR{Channel}:BURS:STAT?" Description="Query burst mode state" />
+      <Query Name="BURS:NCYC?" Alias="BurstCycles" Scpi="SOUR{Channel}:BURS:NCYC?" Description="Query burst cycle count" />
+      <Query Name="FREQ:MODE?" Alias="SweepState"  Scpi="SOUR{Channel}:FREQ:MODE?" Description="Query sweep state (CW or SWE)" />
+      <Query Name="SWE:TIME?" Alias="SweepTime"    Scpi="SOUR{Channel}:SWE:TIME?"   Description="Query sweep time (s)" />
+      <Query Name="AM:STAT?" Alias="AmState"       Scpi="SOUR{Channel}:AM:STAT?"    Description="Query AM modulation state" />
+      <Query Name="FM:STAT?" Alias="FmState"       Scpi="SOUR{Channel}:FM:STAT?"    Description="Query FM modulation state" />
+      <Query Name="PHAS?" Alias="Phase"            Scpi="SOUR{Channel}:PHAS?"       Description="Query waveform phase offset (returned in radians)" />
+    </Queries>
+
+  </Awg>
+
+</AwgModels>
