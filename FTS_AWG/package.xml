@@ -30,7 +30,9 @@
 
     <File Path="Packages/FTS_AWG/Validation/Logs/*.txt"
       SourcePath="Packages/FTS_AWG/Validation/Logs/*.txt" />
-
+    
+    <!-- License -->
+    <File Path="Packages/FTS_AWG/LICENSE.txt" SourcePath="..\..\..\LICENSE"/>
 
   </Files>
 
