@@ -156,21 +156,6 @@ The package ships the validation plans, the bench settings they need and the log
 | `AWG.TapSettings` | Bench settings: the AWG instrument entry named `AWG` that the plans reference | — |
 | `Logs/Keysight_33120A-<date>.txt` | Log of the validation run on the real Keysight 33120A, kept as the evidence behind the **Verified** status | — |
 
-## Validation
-
-The OpenTAP plugin test steps have been verified by running a validation TapPlan. No other instrument was required to perform the validation.
-
-The validation of the test steps does not verify the functionality of the instrument; it only verifies that the test steps execute the commands and provide the expected answers.
-
-The validation TapPlan must not be considered a selftest of the instrument.
-
-The package ships the validation plans and the bench settings they need. They are installed under `Packages/FTS_AWG/Validation/`.
-
-| File | Purpose | Status |
-|---|---|---|
-| `Keysight_33120A_Validation.TapPlan` | Validation plan for the Keysight 33120A | Verified |
-| `AWG.TapSettings` | Bench settings: the AWG instrument entry named `AWG` that the plans reference | — |
-
 ### Validation status
 
 Each validation plan and each supported instrument has one of three statuses:
@@ -280,16 +265,53 @@ Commands that do not depend on a channel (`*RST`, `*SAV`, `*RCL`, `DATA:*` for t
 ### Prerequisites
 - Visual Studio 2022 or later with the .NET 9 SDK (`net9.0-windows`)
 - OpenTAP 9.x (restored automatically through the `OpenTAP` NuGet package)
+- Git, with the full history and the tags of the repository (no shallow clone)
+
+### Versioning
+
+The package version is computed by OpenTAP's *Git assisted versioning*:
+
+- `package.xml` uses `Version="$(GitVersion)"`, and the DLL receives the same version.
+- The `.gitversion` file at the root of the repository sets the first three numbers:
+  ```
+  version = 1.0.0
+  ```
+- The rest comes from the Git history:
+
+| Build from | Resulting version |
+|---|---|
+| Commit with an **annotated tag** `vX.Y.Z` | `X.Y.Z` (release) |
+| Branch `main` / `master` / `develop`, no tag | `X.Y.Z-beta.N+<hash>` |
+| Any other branch | `X.Y.Z-alpha.N.M+<hash>.<branch>` |
+
+Only **annotated** tags are recognized.
+
+To preview the version, run from the project output folder (`FTS_AWG\bin\Release`):
+
+```powershell
+.\tap sdk gitversion
+```
 
 ### Build and Pack (Visual Studio)
 
-1. Set the package version in `package.xml` (`Version` attribute of the `<Package>` element); it is also applied to the DLL.
+1. Check the version with `.\tap sdk gitversion`.
 2. Set the configuration to **Release** (the package is only created in Release).
 3. In Solution Explorer, right-click the project and select **Pack**.
 
-This builds the plugin and produces `FTS_AWG.<version>.TapPackage` containing the DLL, the XML definition files (`AwgModels/`) and the validation files (`Validation/`: TapPlans and `AWG.TapSettings`).
+This produces `FTS_AWG.<version>.TapPackage` containing the DLL, the XML definition files (`AwgModels/`) and the validation files (`Validation/`: TapPlans and `AWG.TapSettings`).
 
----
+### Releasing a new version
+
+1. Update `version` in `.gitversion` if the number changes, then commit all changes.
+2. Create and push an annotated tag:
+   ```sh
+   git tag -a v1.0.0 -m "version 1.0.0"
+   git push origin v1.0.0
+   ```
+3. Check that `.\tap sdk gitversion` returns exactly `1.0.0`, then build in **Release** and pack.
+4. Attach the `.TapPackage` to a GitHub release.
+
+> **Warning:** Never move or reuse a tag after a package has been published. Fix the problem in a new patch version instead.
 
 ## Adding a New Instrument Model
 

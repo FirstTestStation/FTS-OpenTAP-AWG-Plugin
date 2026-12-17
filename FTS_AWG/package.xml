@@ -2,22 +2,39 @@
 <Package Name="FTS_AWG"
          xmlns="http://opentap.io/schemas/package"
          InfoLink="https://firstteststation.github.io/FTS_Website/"
-         Version="1.0.0"
-         OS="Windows,Linux">
+         OS="Windows"
+         Version="$(GitVersion)"
+         Tags="Instrument AWG Arbitrary Signal Generator SCPI XML">
 
   <Description>
-    FTS_AWG is a generic OpenTAP AWG plugin that supports SCPI-based instruments
-    using XML-defined command sets. Test steps are fully generic (function,
-    measure, direct command, direct query), and adding support for a new AWG
-    requires only adding a new XML file — no code changes needed.
-    More information: https://firstteststation.github.io/FTS_Website/
+    FTS AWG is a generic OpenTAP arbitrary waveform generator plugin for
+    SCPI-based instruments using XML-defined command sets. Test steps are
+    fully generic (function, measure, direct command, direct query). Adding
+    a new AWG model only requires a new XML file, no code changes.
+
+    Open source (MIT License).
+
+    Models are validated on real hardware or against FTS Simulator,
+    see the README for the status of each model.
+
+    Part of the First TestStation (FTS) project.
+
+    <Status>Released</Status>
+    <Hardware>Keysight 33120A,Tektronix AFG1022,Tektronix AFG1062</Hardware>
+    <Links>
+      <Link Name="FTS Website" Url="https://firstteststation.github.io/FTS_Website/" />
+      <Link Name="GitHub" Url="https://github.com/FirstTestStation/FTS-OpenTAP-AWG-Plugin" />
+      <Link Name="FTS Simulator" Url="https://github.com/FirstTestStation/FTS_SIMULATOR" />
+    </Links>
   </Description>
 
   <Owner>FirstTestStation</Owner>
+  <SourceUrl>https://github.com/FirstTestStation/FTS-OpenTAP-AWG-Plugin</SourceUrl>
+  <SourceLicense>MIT</SourceLicense>
 
   <Files>
 
-    <!-- Main Plugin DLL — SourcePath is relative to bin output dir -->
+    <!-- Main plugin DLL, SourcePath is relative to the bin output dir -->
     <File Path="Packages/FTS_AWG/FTS_AWG.dll" SourcePath="FTS_AWG.dll">
       <SetAssemblyInfo Attributes="Version"/>
     </File>
@@ -25,12 +42,12 @@
     <!-- Instrument XML definitions -->
     <File Path="Packages/FTS_AWG/AwgModels/*.xml" />
 
-    <!-- All validation files: TapPlans, TapSettings, ARB waveforms (CSV/BIN), README -->
+    <!-- Validation files: TapPlans, TapSettings, ARB waveforms (CSV/BIN), README -->
     <File Path="Packages/FTS_AWG/Validation/*.*" />
 
     <File Path="Packages/FTS_AWG/Validation/Logs/*.txt"
-      SourcePath="Packages/FTS_AWG/Validation/Logs/*.txt" />
-    
+          SourcePath="Packages/FTS_AWG/Validation/Logs/*.txt" />
+
     <!-- License -->
     <File Path="Packages/FTS_AWG/LICENSE.txt" SourcePath="..\..\..\LICENSE"/>
 
